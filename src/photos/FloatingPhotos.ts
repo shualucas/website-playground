@@ -3,7 +3,7 @@ import {ditherMask} from './dither-transition';
 import {galleryPalettes,photoRamp} from './gallery-palettes';
 import {screenVertex,fluidFragment,photoFragment} from './floating-shaders';
 type Photo={src:string;alt:string;width:number;height:number};
-type Item={mesh:THREE.Mesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>;button:HTMLButtonElement;photo:Photo;base:THREE.Vector3;seed:number;angle:number;width:number;height:number;reveal:{value:number};develop:{value:number};developTarget:number;velocity:THREE.Vector2;freezeTime:number|null};
+type Item={mesh:THREE.Mesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>;button:HTMLButtonElement;photo:Photo;base:THREE.Vector3;seed:number;angle:number;entranceRank:number;width:number;height:number;reveal:{value:number};develop:{value:number};developTarget:number;velocity:THREE.Vector2;freezeTime:number|null};
 const random=(i:number)=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const rgb=(hex:string)=>new THREE.Vector3(...[1,3,5].map(n=>parseInt(hex.slice(n,n+2),16)/255) as [number,number,number]);
 
@@ -33,10 +33,13 @@ export class FloatingPhotos {
    this.target=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true});
    this.fields=[0,1].map(()=>new THREE.WebGLRenderTarget(192,128,{type:THREE.HalfFloatType,depthBuffer:false}));
    this.fluidMaterial=new THREE.ShaderMaterial({vertexShader:screenVertex,fragmentShader:fluidFragment,uniforms:{previous:{value:this.fields[0].texture},texel:{value:new THREE.Vector2(1/192,1/128)},pointer:{value:this.pointer},lastPointer:{value:this.previous},dt:{value:0},aspect:{value:1},deposit:{value:0}},depthTest:false,depthWrite:false});
-   this.post=new THREE.ShaderMaterial({vertexShader:screenVertex,fragmentShader:photoFragment,uniforms:{sceneTexture:{value:this.target.texture},flow:{value:this.fields[0].texture},resolution:{value:new THREE.Vector2(1,1)},pointer:{value:this.pointer},focus:{value:new THREE.Vector2(-2,-2)},background:{value:new THREE.Vector3()},ramp0:{value:new THREE.Vector3()},ramp1:{value:new THREE.Vector3()},ramp2:{value:new THREE.Vector3()},ramp3:{value:new THREE.Vector3()},ramp4:{value:new THREE.Vector3()},time:{value:0},aspect:{value:1},reduced:{value:0},hasFocus:{value:0},hovering:{value:0}},depthTest:false,depthWrite:false});
+   this.post=new THREE.ShaderMaterial({vertexShader:screenVertex,fragmentShader:photoFragment,uniforms:{sceneTexture:{value:this.target.texture},flow:{value:this.fields[0].texture},resolution:{value:new THREE.Vector2(1,1)},pointer:{value:this.pointer},focus:{value:new THREE.Vector2(-2,-2)},background:{value:new THREE.Vector3()},ramp0:{value:new THREE.Vector3()},ramp1:{value:new THREE.Vector3()},ramp2:{value:new THREE.Vector3()},ramp3:{value:new THREE.Vector3()},ramp4:{value:new THREE.Vector3()},time:{value:0},aspect:{value:1},reduced:{value:0},hasFocus:{value:0},hovering:{value:0},entranceColor:{value:0}},depthTest:false,depthWrite:false});
    this.fluidScene.add(new THREE.Mesh(this.geometry,this.fluidMaterial));this.screen.add(new THREE.Mesh(this.geometry,this.post));
    for(const field of this.fields){this.renderer.setRenderTarget(field);this.renderer.clear()}this.renderer.setRenderTarget(null);
   }catch{this.renderer?.dispose();this.renderer?.domElement.remove();this.renderer=null}
+  // Alternate orientations for the entrance without changing caption/lightbox order.
+  const portrait=photos.flatMap((p,i)=>p.width<=p.height?[i]:[]),landscape=photos.flatMap((p,i)=>p.width>p.height?[i]:[]),order:number[]=[];
+  while(portrait.length||landscape.length){if(portrait.length)order.push(portrait.shift()!);if(landscape.length)order.push(landscape.shift()!)}
   photos.forEach((photo,index)=>{
    const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,toneMapped:false,blending:THREE.NoBlending});
    const reveal={value:0},develop={value:0};
@@ -59,7 +62,7 @@ export class FloatingPhotos {
    material.customProgramCacheKey=()=>'floating-photo-dissolve-v2';
    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),material);mesh.visible=false;this.scene.add(mesh);
    const button=host.querySelector<HTMLButtonElement>(`[data-photo-index="${index}"]`)!;
-   this.items.push({mesh,button,photo,base:new THREE.Vector3(),seed:random(index+1)*Math.PI*2,angle:(random(index+30)-.5)*.4,width:1,height:1,reveal,develop,developTarget:0,velocity:new THREE.Vector2(),freezeTime:null});
+   this.items.push({mesh,button,photo,base:new THREE.Vector3(),seed:random(index+1)*Math.PI*2,angle:(random(index+30)-.5)*.4,entranceRank:order.indexOf(index),width:1,height:1,reveal,develop,developTarget:0,velocity:new THREE.Vector2(),freezeTime:null});
   });
   host.addEventListener('pointerdown',this.down);host.addEventListener('pointermove',this.move);host.addEventListener('pointerup',this.up);host.addEventListener('pointercancel',this.cancel);host.addEventListener('lostpointercapture',this.cancel);host.addEventListener('pointerleave',this.leave);host.addEventListener('click',this.click,true);host.addEventListener('keydown',this.key);host.addEventListener('keyup',this.keyUp);host.addEventListener('contextmenu',this.contextMenu);host.addEventListener('focusin',this.focus);host.addEventListener('focusout',this.blur);
   document.addEventListener('click',this.compatClick,true);document.addEventListener('pointerdown',this.newPointer,true);
@@ -168,7 +171,7 @@ export class FloatingPhotos {
   this.host.dataset.entrance='stacking';
   const start=performance.now()+(document.documentElement.dataset.cameraEntry==='true'?220:80);
   this.entranceStart=start;
-  this.items.forEach((item,i)=>{item.button.disabled=!this.motion.matches;this.fades.set(i,{from:0,to:1,start:start+i*110,duration:140,done:()=>{}})});
+  this.items.forEach((item,i)=>{item.button.disabled=!this.motion.matches;this.fades.set(i,{from:0,to:1,start:start+item.entranceRank*110,duration:140,done:()=>{}})});
  }
  cyclePalette(){this.paletteIndex=(this.paletteIndex+1)%galleryPalettes.length;const palette=galleryPalettes[this.paletteIndex];this.setPalette(palette,palette[2],false)}
  setPalette(colors:string[],accent:string,extracted=true){
@@ -191,8 +194,13 @@ export class FloatingPhotos {
   if(this.disposed)return;const t=this.motion.matches?0:this.time;
   const elapsed=this.entranceStart===null?-1:performance.now()-this.entranceStart;
   const stackedAt=(this.items.length-1)*110+140,spreadAt=stackedAt+220;
-  const spread=this.entranceStart===null||this.motion.matches?1:THREE.MathUtils.clamp((elapsed-spreadAt)/1100,0,1);
-  const spreadEase=1-Math.pow(1-spread,3);
+  const spreadDuration=1800+(this.items.length-1)*12;
+  const spread=this.entranceStart===null||this.motion.matches?1:THREE.MathUtils.clamp((elapsed-spreadAt)/spreadDuration,0,1);
+  const soften=(p:number)=>p*p*p*(p*(p*6-15)+10);
+  const color=1-soften(spread);
+  if(this.post)this.post.uniforms.entranceColor.value=color;
+  this.host.dataset.entranceColor=color.toFixed(3);
+  const growth=soften(THREE.MathUtils.clamp(elapsed/stackedAt,0,1));
   if(this.entranceStart!==null){
    this.host.dataset.entrance=spread===1?'complete':elapsed<stackedAt?'stacking':elapsed<spreadAt?'stacked':'spreading';
    this.host.dataset.spread=spread.toFixed(3);
@@ -221,16 +229,19 @@ export class FloatingPhotos {
    item.develop.value=THREE.MathUtils.clamp(item.develop.value+Math.sign(target-item.develop.value)*Math.min(step,Math.abs(target-item.develop.value)),0,1);
    if(item.develop.value===0&&this.drag?.index!==i&&this.keyboardIndex!==i)item.freezeTime=null;
    const pose=item.freezeTime??t;
-   const stackZ=i*.012,stackX=Math.sin(item.seed)*.055,stackY=Math.cos(item.seed)*.045;
+   const progress=this.entranceStart===null||this.motion.matches?1:THREE.MathUtils.clamp((elapsed-spreadAt-item.entranceRank*12)/1800,0,1);
+   const spreadEase=soften(progress);
+   const stackZ=item.entranceRank*.012,stackX=Math.sin(item.seed)*.055,stackY=Math.cos(item.seed)*.045;
    item.mesh.position.set(THREE.MathUtils.lerp(stackX,item.base.x,spreadEase),THREE.MathUtils.lerp(stackY,item.base.y,spreadEase),THREE.MathUtils.lerp(stackZ,item.base.z,spreadEase));
-   const stackScale=Math.min(this.width,this.height)*.42/(Math.sqrt(item.width*item.height)*this.height/(2*Math.tan(THREE.MathUtils.degToRad(19))*9));
+   const stackScale=Math.min(this.width,this.height)*.42*(.28+.72*growth)/(Math.sqrt(item.width*item.height)*this.height/(2*Math.tan(THREE.MathUtils.degToRad(19))*9));
    const scale=THREE.MathUtils.lerp(stackScale,1,spreadEase);
    item.mesh.scale.set(item.width*scale,item.height*scale,1);
    item.mesh.position.x+=Math.cos(pose*.24+item.seed)*.045*spreadEase;item.mesh.position.y+=Math.sin(pose*.38+item.seed)*.065*spreadEase;
    item.mesh.rotation.set(Math.sin(pose*.27+item.seed)*.09*spreadEase,Math.cos(pose*.31+item.seed)*.12*spreadEase,item.angle*(.3+.7*spreadEase)+Math.sin(pose*.2+item.seed)*.035*spreadEase);
    const raised=this.drag?.index===i||item.develop.value>0;item.mesh.material.depthTest=!raised;item.mesh.renderOrder=raised?100:0;
+   item.button.dataset.entranceRank=String(item.entranceRank);item.button.dataset.entranceScale=scale.toFixed(3);
    item.button.dataset.inertia=String(item.velocity.lengthSq()>0);item.button.dataset.develop=item.develop.value.toFixed(3);item.button.dataset.photoReveal=item.reveal.value.toFixed(3);
-   item.button.style.setProperty('--photo-development',String(item.develop.value));
+   item.button.style.setProperty('--photo-development',String(Math.max(item.develop.value,this.renderer?0:color)));
    if(!this.renderer){item.button.style.maskSize='12px 12px';item.button.style.maskImage=ditherMask(item.reveal.value)}
    item.mesh.updateMatrixWorld();const center=item.mesh.position.clone().project(this.camera),unit=2*Math.tan(THREE.MathUtils.degToRad(19))*(9-item.mesh.position.z)/this.height;
    item.button.style.left=((center.x+1)*this.width/2)+'px';item.button.style.top=((1-center.y)*this.height/2)+'px';item.button.style.width=(item.width*scale/unit)+'px';item.button.style.height=(item.height*scale/unit)+'px';item.button.style.transform=`translate(-50%,-50%) rotate(${-item.mesh.rotation.z}rad)`;item.button.style.zIndex=String(raised?100:Math.round(20+item.mesh.position.z*100));

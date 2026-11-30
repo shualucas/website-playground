@@ -18,12 +18,13 @@
       document.documentElement.dataset.colorMode='dark';
       const entry=JSON.parse(sessionStorage.getItem('camera-entry')||'null');sessionStorage.removeItem('camera-entry');
       const navigation=performance.getEntriesByType('navigation')[0];
-      if(entry&&Date.now()-entry.at>=0&&Date.now()-entry.at<10000&&navigation?.type!=='back_forward'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){window.__cameraEntry=entry;document.documentElement.style.setProperty('--flash-elapsed',`${-Math.max(0,Date.now()-entry.at-90)}ms`);document.documentElement.dataset.cameraEntry='true';}
+      if(entry&&Date.now()-entry.at>=0&&Date.now()-entry.at<10000&&navigation?.type!=='back_forward'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){window.__cameraEntry=entry;document.documentElement.style.setProperty('--flash-elapsed',`${-Math.max(0,Date.now()-entry.at-120)}ms`);document.documentElement.dataset.cameraEntry='true';}
     }catch{}
   </script>
   <style>
     html{background:#0b0c0b}
-    html[data-camera-entry="true"]::after{content:"";position:fixed;inset:0;background:white;z-index:100;pointer-events:none;animation:photo-flash-clear 1300ms var(--flash-elapsed,0ms) linear both}
+    html[data-camera-entry="true"]::after{content:"";position:fixed;inset:0;background:white;z-index:100;pointer-events:none;animation:photo-flash-clear 1500ms var(--flash-elapsed,0ms) linear both}
+    html[data-camera-entry="true"]:not([data-page-ready="true"]) #root{visibility:hidden}
     @keyframes photo-flash-clear{0%{opacity:1}12%{opacity:.3}35%{opacity:.08}100%{opacity:0}}
     @media(prefers-reduced-motion:reduce){html::after{display:none}}
   </style>

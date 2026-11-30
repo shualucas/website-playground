@@ -30,7 +30,7 @@ varying vec2 vUv;
 uniform sampler2D sceneTexture,flow;
 uniform vec2 resolution,pointer,focus;
 uniform vec3 background,ramp0,ramp1,ramp2,ramp3,ramp4;
-uniform float time,aspect,reduced,hasFocus,hovering;
+uniform float time,aspect,reduced,hasFocus,hovering,entranceColor;
 float bayer(vec2 cell){
  int x=int(mod(cell.x,4.)),y=int(mod(cell.y,4.));int i=y*4+x;
  float m=0.;
@@ -58,6 +58,8 @@ void main(){
  vec3 color=ramp(stepped);
  vec3 painted=clamp(floor((original+grain)*levels+threshold)/levels,0.,1.);
  color=mix(color,painted,step(bayer(cell),reveal));
+ // Keep the growing stack in color, then smoothly return to the gallery ink ramp.
+ color=mix(color,painted,entranceColor);
  // Alpha encodes development on the topmost opaque photo; empty space stays zero.
  vec4 sharp=texture2D(sceneTexture,vUv);
  float developed=clamp((1.-sharp.a)*2.,0.,1.)*step(.01,sharp.a);
