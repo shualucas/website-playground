@@ -73,8 +73,13 @@ test('photos stack completely before spreading, and a stationary hold develops w
  const stack=await gallery.evaluate(el=>new Promise(resolve=>{const sample=()=>{if(el.dataset.entrance!=='stacked'){requestAnimationFrame(sample);return}resolve([...el.querySelectorAll('.floating-photo-hit')].map(p=>({x:parseFloat(p.style.left),y:parseFloat(p.style.top),reveal:p.dataset.photoReveal,disabled:p.disabled})))};sample()}));
  expect((await photos.first().boundingBox()).width).toBeCloseTo(smallWidth,0);
  const sizes=await photos.evaluateAll(items=>items.map(el=>({rank:Number(el.dataset.entranceRank),area:parseFloat(el.style.width)*parseFloat(el.style.height)})).sort((a,b)=>a.rank-b.rank));
- for(let i=1;i<sizes.length;i++)expect(sizes[i].area).toBeGreaterThan(sizes[i-1].area);await expect(gallery).toHaveAttribute('data-entrance-color','1.000');
+ for(let i=1;i<sizes.length;i++)expect(sizes[i].area).toBeGreaterThan(sizes[i-1].area);
+ expect(sizes.at(-1).area/sizes[0].area).toBeGreaterThan(25);await expect(gallery).toHaveAttribute('data-entrance-color','1.000');
  expect(stack.every(p=>p.reveal==='1.000'&&p.disabled)).toBe(true);expect(Math.max(...stack.map(p=>p.x))-Math.min(...stack.map(p=>p.x))).toBeLessThan(35);
+ await expect(gallery).toHaveAttribute('data-entrance','spreading');await expect(gallery).toHaveAttribute('data-entrance-color','1.000');
+ await expect(photos.first().locator('.floating-original')).toHaveCSS('opacity','1');
+ const afterSpread=await gallery.evaluate(el=>new Promise(resolve=>{const sample=()=>{if(el.dataset.entrance!=='dithering'){requestAnimationFrame(sample);return}resolve({spread:el.dataset.spread,clarity:Number(el.dataset.entranceColor)})};sample()}));
+ expect(afterSpread.spread).toBe('1.000');expect(afterSpread.clarity).toBeGreaterThan(.9);
  await expect(gallery).toHaveAttribute('data-entrance','complete');
  await expect(gallery).toHaveAttribute('data-entrance-color','0.000');
  const spread=await photos.evaluateAll(items=>items.map(p=>parseFloat(p.style.left)));expect(Math.max(...spread)-Math.min(...spread)).toBeGreaterThan(400);await expect(photos.first()).toBeEnabled();

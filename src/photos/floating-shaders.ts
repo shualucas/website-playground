@@ -58,13 +58,15 @@ void main(){
  vec3 color=ramp(stepped);
  vec3 painted=clamp(floor((original+grain)*levels+threshold)/levels,0.,1.);
  color=mix(color,painted,step(bayer(cell),reveal));
- // Keep the growing stack in color, then smoothly return to the gallery ink ramp.
- color=mix(color,painted,entranceColor);
  // Alpha encodes development on the topmost opaque photo; empty space stays zero.
  vec4 sharp=texture2D(sceneTexture,vUv);
  float developed=clamp((1.-sharp.a)*2.,0.,1.)*step(.01,sharp.a);
  float developedCell=step(bayer(cell),developed);
  color=mix(color,srgb(sharp.rgb),developedCell);
  alpha=mix(alpha,step(.01,sharp.a),developedCell);
+ // The entrance bypasses pixel sampling, quantization and grain entirely.
+ // Only after spreading do the original photos blend into the dithered field.
+ color=mix(color,srgb(sharp.rgb),entranceColor);
+ alpha=mix(alpha,step(.01,sharp.a),entranceColor);
  gl_FragColor=vec4(mix(background,color,alpha),1.);
 }`;

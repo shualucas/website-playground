@@ -198,17 +198,19 @@ export class FloatingPhotos {
   const spreadDuration=1800+(this.items.length-1)*12;
   const spread=this.entranceStart===null||this.motion.matches?1:THREE.MathUtils.clamp((elapsed-spreadAt)/spreadDuration,0,1);
   const soften=(p:number)=>p*p*p*(p*(p*6-15)+10);
-  const color=1-soften(spread);
+  // Clear photos persist until every photo has finished spreading.
+  const ditherProgress=this.entranceStart===null||this.motion.matches?1:THREE.MathUtils.clamp((elapsed-spreadAt-spreadDuration-100)/650,0,1);
+  const color=1-soften(ditherProgress);
   if(this.post)this.post.uniforms.entranceColor.value=color;
   this.host.dataset.entranceColor=color.toFixed(3);
   if(this.entranceStart!==null){
-   this.host.dataset.entrance=spread===1?'complete':elapsed<stackedAt?'stacking':elapsed<spreadAt?'stacked':'spreading';
+   this.host.dataset.entrance=color===0?'complete':spread===1?'dithering':elapsed<stackedAt?'stacking':elapsed<spreadAt?'stacked':'spreading';
    this.host.dataset.spread=spread.toFixed(3);
-   if(spread===1){this.entranceStart=null;this.items.forEach(item=>{item.button.disabled=false})}
+   if(color===0){this.entranceStart=null;this.items.forEach(item=>{item.button.disabled=false})}
   }
   for(const [index,fade] of this.fades){
    const p=this.motion.matches?1:Math.max(0,Math.min(1,(performance.now()-fade.start)/fade.duration)),item=this.items[index];
-   item.reveal.value=fade.from+(fade.to-fade.from)*p;item.button.dataset.photoReveal=item.reveal.value.toFixed(3);
+   item.reveal.value=this.entranceStart!==null?Number(p>0):fade.from+(fade.to-fade.from)*p;item.button.dataset.photoReveal=item.reveal.value.toFixed(3);
    item.button.style.maskSize='12px 12px';item.button.style.maskImage=this.renderer?'none':ditherMask(item.reveal.value);
    if(p===1){this.fades.delete(index);fade.done()}
   }
@@ -233,7 +235,7 @@ export class FloatingPhotos {
    const spreadEase=soften(progress);
    const stackZ=item.entranceRank*.012,stackX=Math.sin(item.seed)*.055,stackY=Math.cos(item.seed)*.045;
    item.mesh.position.set(THREE.MathUtils.lerp(stackX,item.base.x,spreadEase),THREE.MathUtils.lerp(stackY,item.base.y,spreadEase),THREE.MathUtils.lerp(stackZ,item.base.z,spreadEase));
-   const stackScale=Math.min(this.width,this.height)*.42*(.28+.72*item.entranceRank/Math.max(1,this.items.length-1))/(Math.sqrt(item.width*item.height)*this.height/(2*Math.tan(THREE.MathUtils.degToRad(19))*9));
+   const stackScale=Math.min(this.width,this.height)*.46*(.20+.80*item.entranceRank/Math.max(1,this.items.length-1))/(Math.sqrt(item.width*item.height)*this.height/(2*Math.tan(THREE.MathUtils.degToRad(19))*9));
    const scale=THREE.MathUtils.lerp(stackScale,1,spreadEase);
    item.mesh.scale.set(item.width*scale,item.height*scale,1);
    item.mesh.position.x+=Math.cos(pose*.24+item.seed)*.045*spreadEase;item.mesh.position.y+=Math.sin(pose*.38+item.seed)*.065*spreadEase;
