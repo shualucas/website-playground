@@ -966,3 +966,19 @@ test('Search Labs motion comps follow the story with responsive playback and red
  await page.reload();await expect(players.locator('img')).toHaveCount(5);await expect(players.locator('video[src]')).toHaveCount(0);
  expect(errors).toEqual([]);
 });
+
+
+test('camera and zine previews follow their rows while case study previews track the cursor',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ const nav=page.getByRole('navigation',{name:'Recent projects'}),preview=nav.locator('.recent-project-preview');
+ for(const id of ['rave-flyer-zine','film','ai-mode-nudges']){
+  const link=nav.locator(`[data-project="${id}"] .recent-project-link`);await link.hover();await expect(preview).toHaveAttribute('data-visible','true');
+  const box=await link.boundingBox();await page.mouse.move(box.x+box.width*.6,box.y+5);const before=await nav.evaluate(el=>el.style.getPropertyValue('--preview-offset'));
+  await page.mouse.move(box.x+box.width*.6,box.y+box.height-5);
+  if(id==='ai-mode-nudges')await expect.poll(()=>nav.evaluate(el=>el.style.getPropertyValue('--preview-offset'))).not.toBe(before);
+  else{
+   await expect(nav).toHaveCSS('--preview-offset',before);
+   const center=await preview.locator('.recent-preview-art').boundingBox();expect(center.y+center.height/2).toBeCloseTo(box.y+box.height/2,0);
+  }
+ }
+});

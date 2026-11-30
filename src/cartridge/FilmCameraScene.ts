@@ -42,7 +42,6 @@ export class FilmCameraScene {
   private strap: CameraStrap;
 
   private introElapsed=Infinity;
-  private previewPulse=false;
   constructor(private host: HTMLElement,private preview=false) {
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
     this.grain = acquireClayGrain();
@@ -79,18 +78,18 @@ export class FilmCameraScene {
   // Paint after the loading/hidden DOM state changes, even without an animation loop.
   refresh() { this.resize(); }
   playHoverIntro() {
-    this.introElapsed=this.motion.matches?Infinity:0;this.previewPulse=false;
+    this.introElapsed=this.motion.matches?Infinity:0;
     this.inspection.rotation.set(0,this.motion.matches?0:-Math.PI*2,0);this.publishRotation();this.updateReadyLight();this.sync();this.draw();
   }
-  stopHoverIntro() {this.introElapsed=Infinity;this.previewPulse=false;this.inspection.rotation.set(0,0,0);this.publishRotation();this.updateReadyLight();this.draw()}
+  stopHoverIntro() {this.introElapsed=Infinity;this.inspection.rotation.set(0,0,0);this.publishRotation();this.updateReadyLight();this.draw()}
   setTheme(dark: boolean) { this.fill.intensity = dark ? 1.1 : .8; this.draw(); }
   setHovered(value: boolean) {
     this.hovered = value; this.updateReadyLight(performance.now() - this.flashStart < 180); this.draw();
   }
   private updateReadyLight(suppress = false) {
-    const on = !suppress && !this.dragging && (this.armed || (this.preview ? this.previewPulse : this.hovered));
-    this.readyLight.material.color.set(on ? "#ff2525" : "#3b0808");
-    this.readyLight.scale.setScalar(on ? this.armed ? 1.6 : 1.35 : 1);
+    const on = !suppress && !this.dragging && this.armed;
+    this.readyLight.material.color.set(on ? "#ff3b30" : "#3b0808");
+    this.readyLight.scale.setScalar(on ? 2 : 1);
     this.host.dataset.readyLight = on ? "on" : "off";
   }
   rotateBy(dx: number, dy: number) {
@@ -179,9 +178,8 @@ export class FilmCameraScene {
     if(this.preview && Number.isFinite(this.introElapsed)) {
       this.introElapsed+=dt;const p=Math.min(1,this.introElapsed/1.1),ease=1-Math.pow(1-p,4);
       this.inspection.rotation.set(Math.sin(p*Math.PI)*.12,-Math.PI*2*(1-ease),0);this.publishRotation();
-      this.previewPulse=this.introElapsed>.72&&this.introElapsed<1.15;
       this.host.dataset.intro=p<1?"spinning":"settled";
-      if(this.introElapsed>=1.2){this.introElapsed=Infinity;this.previewPulse=false;this.inspection.rotation.set(0,0,0);this.publishRotation()}
+      if(this.introElapsed>=1.2){this.introElapsed=Infinity;this.inspection.rotation.set(0,0,0);this.publishRotation()}
     }
     if (!this.dragging && this.spinVelocity.lengthSq() > .0001) {
       const decay = Math.exp(-6 * dt);

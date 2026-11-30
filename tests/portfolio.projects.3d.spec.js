@@ -92,13 +92,13 @@ test("the bio appears without a loader, and stale project URLs start with no sel
   expect(muted).toBe(bodyColor);
 });
 
-test("camera preview spins and blinks once before settling, and keyboard entry opens photos",async({page})=>{
+test("camera preview spins without lighting up until clicked, and keyboard entry opens photos",async({page})=>{
  test.setTimeout(120000);await page.setViewportSize({width:1440,height:1000});await load(page);await page.emulateMedia({reducedMotion:'no-preference'});
  await page.addInitScript(()=>{});
  await page.evaluate(()=>{window.cameraLights=[];new MutationObserver(()=>{const h=document.querySelector('.film-camera-dock');if(h)window.cameraLights.push(h.dataset.readyLight)}).observe(document,{subtree:true,attributes:true,attributeFilter:['data-ready-light']})});
  const link=page.getByRole('link',{name:/Explore film photographs/}),camera=page.locator('.film-camera-dock');
  await link.hover();await expect(camera).toHaveAttribute('data-status','ready',{timeout:60000});await expect(camera).toHaveAttribute('data-intro','settled',{timeout:15000});
- await expect(camera).toHaveAttribute('data-ready-light','off');expect(await page.evaluate(()=>window.cameraLights.includes('on'))).toBe(true);
+ await expect(camera).toHaveAttribute('data-ready-light','off');expect(await page.evaluate(()=>window.cameraLights.includes('on'))).toBe(false);
  await expect(camera).toHaveAttribute('data-rotation','0,0,0');await expect(link.locator('.camera-model')).toHaveCount(0);
  await page.mouse.move(2,2);await link.focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/photos\/$/);await expect(page.locator('.floating-photo-hit')).toHaveCount(filmPhotos.length);
  await expect(page.locator('.photo-entry-camera')).toHaveCount(0);

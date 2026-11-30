@@ -2,7 +2,7 @@
 
 Production: https://website-playground-eta.vercel.app/
 
-React 19, Vite, and imperative Three.js. The home page has a monochrome dithered cartridge (black in light mode, white in dark mode) above a three-line rotating bio. Company hovers fade into a colored dither, resolve into the full cartridge, and settle with its label facing forward. Leaving a company fades back to the default without another spin. Recent project hovers tint the default silhouette and fill the available right side with a preview clamped inside the viewport. Listening is backed by Last.fm on the server. Current pages:
+React 19, Vite, and imperative Three.js. The home page has a monochrome dithered cartridge (black in light mode, white in dark mode) above a three-line rotating bio. Company hovers fade into a colored dither, resolve into the full cartridge, and settle with its label facing forward. Leaving a company fades back to the default without another spin. Recent project hovers tint the default silhouette and fill the available right side with a preview clamped inside the viewport. Camera and zine previews align to their project rows; other project previews track the pointer vertically. The camera red light illuminates only after clicking, before the flash. Listening is backed by Last.fm on the server. Current pages:
 
 | Route | Entry and main files |
 | --- | --- |
@@ -89,3 +89,7 @@ Use `--help` for a custom local path, viewport, output, or port. Output defaults
 - `public/resume/josh-lucas-resume.pdf` is canonical. Replacing it also requires matching 1200px/2400px PNG exports and link regions in `src/resume/paper.js`; `npm run build:resume` validates them and adds missing contact annotations without re-typesetting.
 - [Historical edition notes](docs/archive/portfolio-history.md) preserve previous implementation details, not current specifications.
 - [Third-party notices](THIRD_PARTY_NOTICES.md) and model/license files must remain intact.
+
+## Security
+
+See [the security review](docs/security-review.md) for verified findings and account-side recommendations. `vercel.json` supplies browser protection headers and immutable caching for hashed `/assets/` output. Production source maps are explicitly disabled. Browser-delivered assets remain inspectable; source privacy depends on GitHub repository visibility.
