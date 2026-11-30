@@ -11,7 +11,7 @@ test('live photos drift with a shader color wake, pause in the viewer and respec
   const gl=document.querySelector('.floating-photos-canvas').getContext('webgl2'),pixel=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);resolve([...pixel]);
  })));
  await expect.poll(background).toEqual([11,12,11,255]);
- await expect(gallery).toHaveAttribute('data-entrance','complete');
+ await expect(gallery).toHaveAttribute('data-entrance','complete',{timeout:10000});
  const time=await gallery.getAttribute('data-time');await expect.poll(()=>gallery.getAttribute('data-time')).not.toBe(time);
  const photo=page.locator('.floating-photo-hit').first(),before=await photo.getAttribute('style');await expect.poll(()=>photo.getAttribute('style')).not.toBe(before);
  await expect(gallery).toHaveAttribute('data-camera','fixed');

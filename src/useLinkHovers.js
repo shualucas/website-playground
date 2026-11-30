@@ -11,7 +11,7 @@ export function useLinkHovers(){
   const links=new Set(),marks=new Map(),groups=new Map(),stamps=new Map(),stampAnimations=new Map(),impressions=new Map(),impressionAnimations=new Map();
   let hovered=null,focused=null,current=null,currentDot=null;
   const size=new ResizeObserver(()=>place());
-  const mode=host=>{const preview=new URLSearchParams(location.search).get('hover');return ['marks','dot','stamp'].includes(preview)?preview:host.closest('.profile-links')?'impression':'marks'};
+  const mode=host=>{const preview=new URLSearchParams(location.search).get('hover');return ['marks','dot','stamp'].includes(preview)?preview:host.dataset.hoverStyle==='impression'||host.closest('.profile-links')?'impression':'marks'};
   const allowed=host=>host?.isConnected&&!host.closest('[inert],[hidden],[aria-hidden="true"]')&&!host.matches(':disabled');
   const label=host=>host.querySelector('.link-copy')||host.querySelector(':scope > span:not(.control-hover-indicator)')||host.querySelector('svg')||host;
   const markFor=host=>{

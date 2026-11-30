@@ -43,7 +43,7 @@ export function CameraLink({ dark, hidden, ready, rowTitle, rowIndex, rowTeam, e
           controller.current?.flash(); setArming(false); setFlashing(true);
           const cameraRect=usePreview?model.current?.getBoundingClientRect()??rect:rect;
           try { sessionStorage.setItem("camera-entry", JSON.stringify({at:Date.now(),origin:{x:origin.current.x/innerWidth,y:origin.current.y/innerHeight},camera:{x:(cameraRect.left+cameraRect.width/2)/innerWidth,y:(cameraRect.top+cameraRect.height/2)/innerHeight}})); } catch {}
-          timer.current = setTimeout(() => location.assign(destination), 320);
+          timer.current = setTimeout(() => location.assign(destination), 420);
         }, 180);
   };
   if(openAction)openAction.current=startNavigation;

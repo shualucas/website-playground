@@ -41,8 +41,8 @@ function Photos(){
    exit.onLinkClick(event);
    if(!event.defaultPrevented&&!selected&&!transitioning&&!event.target.closest('a,button,dialog'))gallery.current?.cyclePalette();
   }}>
-  <header className="zine-header-shell"><nav data-reveal className="zine-header" aria-label="Main navigation">
-   <a className="after-hours-back" href="/" aria-label="Home"><span className="link-copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Home</span></a>
+  <header className="zine-header-shell"><nav data-gallery-nav data-reveal-ready="true" className="zine-header" aria-label="Main navigation">
+   <a className="after-hours-back" data-hover-style="impression" href="/" aria-label="Home"><span className="link-copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Home</span></a>
    </nav></header>
   <h1 className="sr-only">Film photographs</h1>
   <FloatingGallery controllerRef={gallery} onPaletteChange={(colors,accent)=>setChosenPalette({colors,accent})} active={!selected&&!transitioning&&!exit.exiting} onSelect={select}/>

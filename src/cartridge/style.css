@@ -145,7 +145,7 @@
 .camera-ready-light { position:absolute; width:4px; height:4px; border-radius:50%; background:#e72323; left:var(--ready-x,75%); top:var(--ready-y,48%); transform:translate(-50%,-50%); opacity:0; pointer-events:none; z-index:2; }
 .camera-link:not([data-flashing="true"]):not([data-dragging="true"]):is([data-arming="true"],[data-hovered="true"]) .camera-model:not([data-ready-visible="false"]):has(.film-camera-dock[data-status="ready"]) .camera-ready-light { opacity:1; box-shadow:0 0 8px 3px #f22b; }
 .camera-page-flash { position:fixed; inset:0; background:#0b0c0b; z-index:1000; pointer-events:all; }
-.camera-page-flash::before { content:""; position:absolute; inset:0; background:white; clip-path:circle(0 at var(--origin-x) var(--origin-y)); animation:camera-flash-in 180ms cubic-bezier(.2,0,.3,1) both,camera-flash-decay 1700ms 180ms linear both; }
+.camera-page-flash::before { content:""; position:absolute; inset:0; background:white; clip-path:circle(0 at var(--origin-x) var(--origin-y)); animation:camera-flash-in 240ms cubic-bezier(.2,0,.3,1) both,camera-flash-decay 2200ms 240ms linear both; }
 @keyframes camera-flash-in { from { clip-path:circle(0 at var(--origin-x) var(--origin-y)); } to { clip-path:circle(160vmax at var(--origin-x) var(--origin-y)); } }
 
 .film-camera-dock { opacity:0; position:relative; width:164px; height:164px; margin:0 auto; pointer-events:none; }

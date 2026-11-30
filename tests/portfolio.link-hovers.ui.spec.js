@@ -57,7 +57,8 @@ test('registration marks decorate current-page navigation without changing Home 
   ['/after-hours/','.zine-header .after-hours-back'],
   ['/resume/','.resume-home-link'],
  ]){
-  await page.goto(path);const home=page.locator(selector);await home.hover();await expect(home).toHaveAttribute('data-hover-kind','marks');await expect(home).toHaveAttribute('data-hover-active','true');await expect(home.locator('.registration-marks')).toHaveCSS('opacity','1');await expect(home.locator('.registration-marks i')).toHaveCount(4);
+  await page.goto(path);const home=page.locator(selector);await home.hover();await expect(home).toHaveAttribute('data-hover-kind',path==='/photos/'?'impression':'marks');await expect(home).toHaveAttribute('data-hover-active','true');
+  if(path==='/photos/'){await expect(home.locator('.ink-impression')).toHaveAttribute('data-state','printed')}else{await expect(home.locator('.registration-marks')).toHaveCSS('opacity','1');await expect(home.locator('.registration-marks i')).toHaveCount(4)}
   if(await home.evaluate(el=>el.tagName==='A'))await expect(home).toHaveAttribute('href','/');
   await home.click();await expect(page).toHaveURL(url=>url.pathname==='/'&&!url.searchParams.has('view'));await expect(page.locator('.collection-intro')).toBeVisible();
  }

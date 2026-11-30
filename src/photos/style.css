@@ -30,3 +30,6 @@
 }
 
 .photo-lightbox > button:focus-visible,.photo-viewer-stage > button:focus-visible { outline:2px solid currentColor; outline-offset:3px; border-radius:6px; }
+
+.photos-page [data-gallery-nav] { opacity:0; visibility:hidden; }
+.photos-page .after-hours-back .link-copy { display:inline-flex; align-items:center; gap:9px; }

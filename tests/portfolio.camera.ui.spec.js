@@ -36,7 +36,7 @@ test('desktop camera preview stays hidden behind the opaque flash until navigati
  let release;const held=new Promise(resolve=>release=resolve);await page.route('**/photos/',async route=>{await held;await route.continue()});
  const cdp=await page.context().newCDPSession(page);
  const read=async expression=>(await cdp.send('Runtime.evaluate',{expression,returnByValue:true})).result.value;
- const navigation=camera.click();
+ await camera.evaluate(el=>el.click());
  try{
   // CDP can sample the old document while a provisional navigation is held.
   await expect.poll(()=>read("Boolean(document.querySelector('.camera-page-flash'))")).toBe(true);
@@ -47,6 +47,6 @@ test('desktop camera preview stays hidden behind the opaque flash until navigati
   await expect.poll(()=>read("Number(getComputedStyle(document.querySelector('.camera-page-flash'),'::before').opacity)")).toBe(0);
   expect(await read("[...document.querySelectorAll('#root *')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible').length")).toBe(0);
   expect(await read("getComputedStyle(document.querySelector('.camera-page-flash')).opacity")).toBe('1');
- }finally{release();await navigation}
+ }finally{release()}
  await expect(page).toHaveURL(/\/photos\/$/);
 });
