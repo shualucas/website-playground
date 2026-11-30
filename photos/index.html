@@ -18,14 +18,14 @@
       document.documentElement.dataset.colorMode='dark';
       const entry=JSON.parse(sessionStorage.getItem('camera-entry')||'null');sessionStorage.removeItem('camera-entry');
       const navigation=performance.getEntriesByType('navigation')[0];
-      if(entry&&Date.now()-entry.at>=0&&Date.now()-entry.at<10000&&navigation?.type!=='back_forward'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){window.__cameraEntry=entry;document.documentElement.style.setProperty('--flash-elapsed',`${-Math.max(0,Date.now()-entry.at-240)}ms`);document.documentElement.dataset.cameraEntry='true';const revealAt=entry.at+2560;document.documentElement.dataset.cameraRevealAt=String(revealAt);setTimeout(()=>{document.documentElement.dataset.cameraCleared='true'},Math.max(0,revealAt-Date.now()));}
+      if(entry&&Date.now()-entry.at>=0&&Date.now()-entry.at<10000&&navigation?.type!=='back_forward'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){window.__cameraEntry=entry;document.documentElement.style.setProperty('--flash-elapsed',`${-Math.max(0,Date.now()-entry.at-320)}ms`);document.documentElement.dataset.cameraEntry='true';const revealAt=entry.at+3440;document.documentElement.dataset.cameraRevealAt=String(revealAt);setTimeout(()=>{document.documentElement.dataset.cameraCleared='true'},Math.max(0,revealAt-Date.now()));}
     }catch{}
   </script>
   <style>
     html{background:#0b0c0b}
-    html[data-camera-entry="true"]::after{content:"";position:fixed;inset:0;background:white;z-index:100;pointer-events:none;animation:photo-flash-clear 2200ms var(--flash-elapsed,0ms) linear both}
+    html[data-camera-entry="true"]::after{content:"";position:fixed;inset:0;background:white;z-index:100;pointer-events:none;animation:photo-flash-clear 3000ms var(--flash-elapsed,0ms) cubic-bezier(.22,.05,.28,1) both}
     html[data-camera-entry="true"]:not([data-page-ready="true"]) #root,html[data-camera-entry="true"]:not([data-page-ready="true"]) #root *,html[data-camera-entry="true"]:not([data-camera-cleared="true"]) #root,html[data-camera-entry="true"]:not([data-camera-cleared="true"]) #root *{visibility:hidden !important}
-    @keyframes photo-flash-clear{0%{opacity:1}12%{opacity:.3}35%{opacity:.08}100%{opacity:0}}
+    @keyframes photo-flash-clear{from{opacity:1}to{opacity:0}}
     @media(prefers-reduced-motion:reduce){html::after{display:none}}
   </style>
 </head>

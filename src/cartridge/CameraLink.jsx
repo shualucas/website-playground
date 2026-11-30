@@ -43,13 +43,13 @@ export function CameraLink({ dark, hidden, ready, rowTitle, rowIndex, rowTeam, e
           controller.current?.flash(); setArming(false); setFlashing(true);
           const cameraRect=usePreview?model.current?.getBoundingClientRect()??rect:rect;
           try { sessionStorage.setItem("camera-entry", JSON.stringify({at:Date.now(),origin:{x:origin.current.x/innerWidth,y:origin.current.y/innerHeight},camera:{x:(cameraRect.left+cameraRect.width/2)/innerWidth,y:(cameraRect.top+cameraRect.height/2)/innerHeight}})); } catch {}
-          timer.current = setTimeout(() => location.assign(destination), 420);
-        }, 180);
+          timer.current = setTimeout(() => location.assign(destination), 520);
+        }, 650);
   };
   if(openAction)openAction.current=startNavigation;
   const cameraModel = <>
-      <span className="camera-model" ref={model}>
-      {ready && (!hasPreview || previewSeen) ? <FilmCamera dark={dark} hidden={hidden || Boolean(hasPreview && !previewActive)} preview={hasPreview} previewActive={previewActive} controller={controller} highlighted={!dragging && (hovered || focused)} entranceAt={entranceAt} /> : null}
+      <span className="camera-model" data-arming={arming} ref={model}>
+      {ready && (!hasPreview || previewSeen) ? <FilmCamera dark={dark} hidden={hidden || Boolean(hasPreview && !previewActive)} preview={hasPreview} previewActive={previewActive} controller={controller} highlighted={arming || (!dragging && (hovered || focused))} entranceAt={entranceAt} /> : null}
       <span className="camera-ready-light" aria-hidden="true" />
       <span className="camera-lens-flash" aria-hidden="true" />
       {flashing&&<span className="camera-say-cheese" aria-hidden="true">say cheese</span>}

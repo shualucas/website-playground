@@ -22,7 +22,8 @@ test('the incoming flash clears even while the gallery module is delayed',async(
  await page.emulateMedia({reducedMotion:'no-preference'});await page.addInitScript(()=>sessionStorage.setItem('camera-entry',JSON.stringify({at:Date.now()})));
  let release;const held=new Promise(resolve=>release=resolve);await page.route('**/src/photos/FloatingPhotos.ts',async route=>{await held;await route.continue()});
  await page.goto('/photos/');await expect(page.locator('html')).toHaveAttribute('data-camera-entry','true');
- await expect.poll(()=>page.evaluate(()=>Number(getComputedStyle(document.documentElement,'::after').opacity)),{timeout:700}).toBeLessThan(.35);
+ expect(await page.evaluate(()=>getComputedStyle(document.documentElement,'::after').animationDuration)).toBe('3s');
+ await expect.poll(()=>page.evaluate(()=>Number(getComputedStyle(document.documentElement,'::after').opacity)),{timeout:2500}).toBeLessThan(.35);
  await expect.poll(()=>page.evaluate(()=>Number(getComputedStyle(document.documentElement,'::after').opacity))).toBe(0);
  await expect(page.locator('#root')).toHaveCSS('visibility','hidden');await expect(page.locator('.after-hours-back')).not.toBeVisible();
  release();await expect(page.locator('.floating-photo-gallery')).toHaveAttribute('data-status','fallback');await expect(page.locator('#root')).toHaveCSS('visibility','visible');
@@ -37,6 +38,7 @@ test('desktop camera preview stays hidden behind the opaque flash until navigati
  const cdp=await page.context().newCDPSession(page);
  const read=async expression=>(await cdp.send('Runtime.evaluate',{expression,returnByValue:true})).result.value;
  await camera.evaluate(el=>el.click());
+ await expect(camera).toHaveAttribute('data-arming','true');await expect(page.locator('.camera-page-flash')).toHaveCount(0);
  try{
   // CDP can sample the old document while a provisional navigation is held.
   await expect.poll(()=>read("Boolean(document.querySelector('.camera-page-flash'))")).toBe(true);

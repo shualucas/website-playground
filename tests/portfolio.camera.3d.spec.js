@@ -34,3 +34,15 @@ test('camera and zine dither sample their live render and release capture after 
   const coverage=await dither.evaluate(el=>window.previewCoverage[el.closest('.recent-preview-content').dataset.kind]);expect(coverage).toBeGreaterThan(.005);expect(coverage).toBeLessThan(.3);
  }
 });
+
+
+test('camera holds its red ready light before the flash starts',async({page})=>{
+ await load(page);await page.emulateMedia({reducedMotion:'no-preference'});
+ const camera=page.locator('#film-camera-link');await camera.hover();const dock=page.locator('.film-camera-dock');
+ await expect(dock).toHaveAttribute('data-status','ready',{timeout:30000});await expect(dock).toHaveAttribute('data-intro','settled',{timeout:15000});
+ const now=new Date('2026-11-30T12:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
+ await camera.evaluate(el=>el.click());await page.clock.runFor(300);
+ await expect(camera).toHaveAttribute('data-arming','true');await expect(dock).toHaveAttribute('data-ready-light','on');
+ await expect(page.locator('.camera-model .camera-ready-light')).toHaveCSS('opacity','1');await expect(page.locator('.camera-page-flash')).toHaveCount(0);
+ await page.clock.runFor(400);await expect(camera).toHaveAttribute('data-arming','false');await expect(page.locator('.camera-page-flash')).toBeVisible();
+});
