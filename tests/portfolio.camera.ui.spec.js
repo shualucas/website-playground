@@ -22,6 +22,7 @@ test('the incoming flash clears even while the gallery module is delayed',async(
  await page.emulateMedia({reducedMotion:'no-preference'});await page.addInitScript(()=>sessionStorage.setItem('camera-entry',JSON.stringify({at:Date.now()})));
  let release;const held=new Promise(resolve=>release=resolve);await page.route('**/src/photos/FloatingPhotos.ts',async route=>{await held;await route.continue()});
  await page.goto('/photos/');await expect(page.locator('html')).toHaveAttribute('data-camera-entry','true');
+ await expect.poll(()=>page.evaluate(()=>Number(getComputedStyle(document.documentElement,'::after').opacity)),{timeout:700}).toBeLessThan(.35);
  await expect.poll(()=>page.evaluate(()=>Number(getComputedStyle(document.documentElement,'::after').opacity))).toBe(0);
  release();await expect(page.locator('.floating-photo-gallery')).toHaveAttribute('data-status','fallback');
 });

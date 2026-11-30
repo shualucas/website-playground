@@ -23,7 +23,7 @@ Shared theme/controls/page shell live in `src/site.css`; each page has its own s
 
 The live favicon uses the original hero cartridge's SVG geometry in the photo project's green palette. Its transparent, screen-aligned dither uses whole-pixel gaps at 16px; the versioned URL is shared by all four current pages.
 
-The photos page is a dark-only, borderless Three.js field with a fixed viewpoint. One animation clock owns the slow staggered dither entrance, drift, release inertia, hold-to-develop, palette transitions, and pointer color wake. Its original shaders study [Ribcage by Luis Bizarro](https://webgpu.toys/ribcage/): a 4×4 Bayer matrix, nine tonal levels, a 360-row pixel grid, and 24 Hz grain. A stationary press develops the original image; dragging throws it gently; clicking opens a dithered lightbox with arrows beside the actual image. Space develops the focused photo, arrows arrange it, and Enter opens it. Lightbox swatches apply the extracted palette to the gallery; clicking empty space cycles the portfolio colors, with a keyboard-only palette button available on focus. Visible helper copy is omitted. The viewer has an opaque background. Edit the optional `caption` in `src/content/film-photos.js` to change its text (`""` hides it). Reduced motion skips drift, momentum and entrance delays; the page keeps the home-page theme preference intact. Without WebGL, ordered-dither thumbnails retain the same controls.
+The photos page is a dark-only, borderless Three.js field with a fixed viewpoint. One animation clock owns the centered staggered dither stack followed by a collective spread, drift, release inertia, hold-to-develop, palette transitions, and pointer color wake. Its original shaders study [Ribcage by Luis Bizarro](https://webgpu.toys/ribcage/): a 4×4 Bayer matrix, nine tonal levels, a 360-row pixel grid, and 24 Hz grain. A stationary press develops the original image; dragging throws it gently; clicking opens a dithered lightbox with arrows beside the actual image. Space develops the focused photo, arrows arrange it, and Enter opens it. The lightbox uses uncontained rounded arrow and close icons, with optional captions and no color swatches; clicking empty space cycles the portfolio colors, with a keyboard-only palette button available on focus. Visible helper copy is omitted. The viewer has an opaque background. Edit the optional `caption` in `src/content/film-photos.js` to change its text (`""` hides it). Reduced motion skips drift, momentum and entrance delays; the page keeps the home-page theme preference intact. Without WebGL, ordered-dither thumbnails retain the same controls.
 
 The Last.fm footer uses `ListeningWidget.jsx` and `listening.css`: right-aligned song information, randomized song-change announcements, and rounded cover art. It preserves recent-song history, respects reduced motion, and stays hidden on mobile.
 
@@ -73,6 +73,7 @@ npm run review -- --path '/?project=ai-mode-nudges&view=case-study' --phase cart
 npm run review -- --page zine --phase turn
 npm run review -- --page resume --width 390 --height 844
 npm run review -- --page favicon --width 1080 --height 850
+npm run review -- --page photos --scatter-at stacked
 npm run review -- --page photos --motion reduce
 npm run review -- --page photos --theme dark
 npm run review -- --page photos --photo 1

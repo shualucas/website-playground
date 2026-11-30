@@ -15,20 +15,12 @@
 .photo-lightbox::backdrop { background:var(--scene-bg); }
 .photo-viewer-stage { position:relative; width:min(calc(100vw - var(--viewer-gutter)),calc((100svh - var(--viewer-room)) * var(--photo-aspect)),1400px); }
 .photo-viewer-stage > img { display:block; width:100%; height:auto; mask-size:8px 8px; mask-repeat:repeat; object-fit:contain; border:0; }
-.photo-lightbox > button,.photo-viewer-stage > button { position:absolute; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; color:#eee; background:#ffffff0d; transition:background 150ms ease; }
-.photo-lightbox > button:hover,.photo-viewer-stage > button:hover { color:white; background:#ffffff20; }
+.photo-lightbox > button,.photo-viewer-stage > button { position:absolute; display:grid; place-items:center; width:44px; height:44px; border:0; padding:0; color:#bbb; background:transparent; transition:color 150ms ease; }
+.photo-lightbox > button:hover,.photo-viewer-stage > button:hover { color:white; background:transparent; }
 .photo-viewer-close { right:20px; top:20px; }
 .photo-viewer-previous { left:-56px; top:calc(50% - 22px); font-size:23px; }
 .photo-viewer-next { right:-56px; top:calc(50% - 22px); font-size:23px; }
 .photo-viewer-details { position:absolute; bottom:24px; left:64px; right:64px; display:flex; align-items:center; flex-direction:column; gap:4px; }
-.photo-palette { display:flex; margin:0; padding:0; list-style:none; }
-.photo-palette li { display:block; }
-.photo-palette button { display:grid; place-items:center; position:relative; width:44px; height:44px; padding:0; }
-.photo-palette button > span { display:block; width:44px; height:20px; }
-.photo-palette li:first-child button > span { border-radius:3px 0 0 3px; }
-.photo-palette li:last-child button > span { border-radius:0 3px 3px 0; }
-.photo-palette button[aria-pressed="true"]::after { content:""; position:absolute; bottom:2px; width:5px; height:5px; border-radius:50%; background:#eee; }
-.photo-palette button:hover > span { transform:translateY(-2px); }
 .photo-caption { margin:0; max-width:560px; text-align:center; color:#d0d0cf; font:400 13px/1.5 "DM Sans",sans-serif; }
 @media(max-width:600px){
  .photo-lightbox { --viewer-room:218px; --viewer-gutter:112px; padding:60px 0 138px; }
@@ -36,3 +28,5 @@
  .photo-viewer-details { bottom:28px; left:20px; right:20px; }
  .photo-caption { font-size:12px; }
 }
+
+.photo-lightbox > button:focus-visible,.photo-viewer-stage > button:focus-visible { outline:2px solid currentColor; outline-offset:3px; border-radius:6px; }

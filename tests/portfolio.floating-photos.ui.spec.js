@@ -17,10 +17,8 @@ test('borderless fallback photos preserve proportions, dither and keyboard light
  }
  const first=photos.first();await first.focus();await page.keyboard.press('Enter');const dialog=page.getByRole('dialog',{name:'Photograph viewer'});
  await expect(dialog).toBeVisible();await expect(dialog.locator('img')).toHaveAttribute('src',filmPhotos[0].src);await expect(dialog.locator('img')).toHaveCSS('border-top-width','0px');
- await expect(dialog.locator('.photo-palette li')).toHaveCount(5);await expect(dialog.locator('.photo-caption')).toHaveText(filmPhotos[0].caption);
- const palette=await dialog.locator('.photo-palette li').evaluateAll(items=>items.map(el=>el.getAttribute('aria-label')));expect(new Set(palette).size).toBe(5);
- await expect(page.getByRole('button',{name:'Close photograph'})).toBeFocused();await page.keyboard.press('ArrowRight');await expect(dialog.locator('img')).toHaveAttribute('src',filmPhotos[1].src);await expect(dialog.locator('.photo-caption')).toHaveText(filmPhotos[1].caption);await expect(dialog.locator('.photo-palette li')).toHaveCount(5);
- await expect.poll(()=>dialog.locator('.photo-palette li').evaluateAll(items=>items.map(el=>el.getAttribute('aria-label')))).not.toEqual(palette);
+ await expect(dialog.locator('.photo-palette li')).toHaveCount(0);await expect(dialog.locator('.photo-caption')).toHaveText(filmPhotos[0].caption);
+ await expect(page.getByRole('button',{name:'Close photograph'})).toBeFocused();await page.keyboard.press('ArrowRight');await expect(dialog.locator('img')).toHaveAttribute('src',filmPhotos[1].src);await expect(dialog.locator('.photo-caption')).toHaveText(filmPhotos[1].caption);await expect(dialog.locator('.photo-palette li')).toHaveCount(0);
  for(let i=0;i<6;i++){await page.keyboard.press('Tab');expect(await page.evaluate(()=>document.querySelector('.photo-lightbox').contains(document.activeElement))).toBe(true)}
  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(first).toBeFocused();await expect(page.locator('body')).not.toHaveCSS('overflow','hidden');
 });
@@ -64,11 +62,15 @@ test.describe('touch photos',()=>{
  });
 });
 
-test('a slow stagger reveals photos after loading and a stationary hold develops without opening',async({page})=>{
+test('photos stack completely before spreading, and a stationary hold develops without opening',async({page})=>{
  await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/photos/');
  const gallery=page.locator('.floating-photo-gallery'),photos=page.locator('.floating-photo-hit');await expect(gallery).toHaveAttribute('data-status','fallback');
  await expect.poll(async()=>Number(await photos.first().getAttribute('data-photo-reveal'))).toBeGreaterThan(0);
- expect(Number(await photos.last().getAttribute('data-photo-reveal'))).toBeLessThan(1);await expect(gallery).toHaveAttribute('data-entrance','complete');
+ expect(Number(await photos.last().getAttribute('data-photo-reveal'))).toBeLessThan(1);
+ const stack=await gallery.evaluate(el=>new Promise(resolve=>{const sample=()=>{if(el.dataset.entrance!=='stacked'){requestAnimationFrame(sample);return}resolve([...el.querySelectorAll('.floating-photo-hit')].map(p=>({x:parseFloat(p.style.left),y:parseFloat(p.style.top),reveal:p.dataset.photoReveal,disabled:p.disabled})))};sample()}));
+ expect(stack.every(p=>p.reveal==='1.000'&&p.disabled)).toBe(true);expect(Math.max(...stack.map(p=>p.x))-Math.min(...stack.map(p=>p.x))).toBeLessThan(35);
+ await expect(gallery).toHaveAttribute('data-entrance','complete');
+ const spread=await photos.evaluateAll(items=>items.map(p=>parseFloat(p.style.left)));expect(Math.max(...spread)-Math.min(...spread)).toBeGreaterThan(400);await expect(photos.first()).toBeEnabled();
  const photo=photos.last(),box=await photo.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
  await expect(photo).toHaveAttribute('data-develop','1.000');await page.mouse.up();await expect(photo).toHaveAttribute('data-develop','0.000');await expect(page.getByRole('dialog')).toHaveCount(0);
  await photo.focus();await page.keyboard.down(' ');await expect(photo).toHaveAttribute('data-develop','1.000');await page.keyboard.up(' ');await expect(photo).toHaveAttribute('data-develop','0.000');
@@ -85,11 +87,10 @@ test('thrown photos coast, settle inside the field and stop when picked up',asyn
  await photo.focus();await page.keyboard.press('ArrowRight');await expect(photo).toHaveAttribute('data-inertia','false');
 });
 
-test('palette swatches recolor the gallery and lightbox arrows hug the actual image',async({page})=>{
+test('uncontained lightbox controls hug the image without photo palettes',async({page})=>{
  await open(page);const photo=page.locator('.floating-photo-hit').first(),fallback=photo.locator('.floating-dither-fallback'),old=await fallback.getAttribute('src');await photo.focus();await page.keyboard.press('Enter');
- const dialog=page.getByRole('dialog');await expect(dialog.locator('.photo-palette button')).toHaveCount(5);await expect(dialog).toHaveCSS('background-color','rgb(11, 12, 11)');
- const colors=await dialog.locator('.photo-palette li').evaluateAll(items=>items.map(el=>el.getAttribute('aria-label'))),swatch=dialog.locator('.photo-palette button').nth(2);
- await swatch.click();await expect(swatch).toHaveAttribute('aria-pressed','true');await expect(page.locator('.floating-photo-gallery')).toHaveAttribute('data-palette',colors.join(','));await expect(fallback).not.toHaveAttribute('src',old);
+ const dialog=page.getByRole('dialog');await expect(dialog.locator('.photo-palette button')).toHaveCount(0);await expect(dialog).toHaveCSS('background-color','rgb(11, 12, 11)');
+ for(const button of await dialog.locator('button').all())await expect(button).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
   await expect.poll(async()=>(await dialog.locator('img').boundingBox()).width).toBeCloseTo(Math.min(width-(width<600?112:144),(900-(width<600?218:190))*filmPhotos[0].width/filmPhotos[0].height,1400),0);
@@ -97,5 +98,5 @@ test('palette swatches recolor the gallery and lightbox arrows hug the actual im
   expect(image.x-left.x-left.width).toBeGreaterThanOrEqual(4);expect(image.x-left.x-left.width).toBeLessThanOrEqual(14);expect(right.x-image.x-image.width).toBeLessThanOrEqual(14);expect(right.x-image.x-image.width).toBeGreaterThanOrEqual(4);
   expect(left.y+left.height/2).toBeCloseTo(image.y+image.height/2,0);expect(right.y+right.height/2).toBeCloseTo(image.y+image.height/2,0);
  }
- await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await page.mouse.click(12,100);await expect(page.locator('.floating-photo-gallery')).not.toHaveAttribute('data-palette',colors.join(','));
+ await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await page.mouse.click(12,100);await expect(page.locator('.floating-photo-gallery')).toHaveAttribute('data-palette',/.+/);
 });

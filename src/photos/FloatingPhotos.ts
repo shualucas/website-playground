@@ -19,7 +19,7 @@ export class FloatingPhotos {
  private pointer=new THREE.Vector2(-2,-2);private previous=new THREE.Vector2(-2,-2);private hovering=false;private focused=-1;
  private drag:null|{id:number;index:number;x:number;y:number;point:THREE.Vector3;base:THREE.Vector3;moved:boolean;started:number;lastAt:number;lastPoint:THREE.Vector3;movedAt:number;developed:boolean;velocity:THREE.Vector2}=null;
  private fades=new Map<number,{from:number;to:number;start:number;duration:number;done:()=>void}>();
- private keyboardIndex:number|null=null;private pendingEntrance=0;
+ private keyboardIndex:number|null=null;private entranceStart:number|null=null;
  private paletteIndex=0;private paletteColors=[...galleryPalettes[0]];
  private paletteTween:null|{from:THREE.Vector3[];to:THREE.Vector3[];start:number}=null;
  private suppressTouchClick=false;private suppress=false;private ray=new THREE.Raycaster();private motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -165,9 +165,10 @@ export class FloatingPhotos {
  };
  private keyUp=(event:KeyboardEvent)=>{if(event.key!==' ')return;event.preventDefault();if(this.keyboardIndex!==null){this.items[this.keyboardIndex].developTarget=0;this.keyboardIndex=null;this.draw(0)}};
  private startEntrance(){
-  this.host.dataset.entrance='revealing';this.pendingEntrance=this.items.length;
-  const start=performance.now()+(document.documentElement.dataset.cameraEntry==='true'?1100:80);
-  this.items.forEach((item,i)=>this.fades.set(i,{from:0,to:1,start:start+i*100,duration:700,done:()=>{if(--this.pendingEntrance===0)this.host.dataset.entrance='complete'}}));
+  this.host.dataset.entrance='stacking';
+  const start=performance.now()+(document.documentElement.dataset.cameraEntry==='true'?220:80);
+  this.entranceStart=start;
+  this.items.forEach((item,i)=>{item.button.disabled=!this.motion.matches;this.fades.set(i,{from:0,to:1,start:start+i*110,duration:140,done:()=>{}})});
  }
  cyclePalette(){this.paletteIndex=(this.paletteIndex+1)%galleryPalettes.length;const palette=galleryPalettes[this.paletteIndex];this.setPalette(palette,palette[2],false)}
  setPalette(colors:string[],accent:string,extracted=true){
@@ -188,6 +189,15 @@ export class FloatingPhotos {
  private tick=(now:number)=>{this.frame=0;if(this.disposed)return;const dt=this.last?Math.min(.05,(now-this.last)/1000):0;this.last=now;if(this.active&&!this.motion.matches)this.time+=dt;this.draw(dt);if((this.active||this.fades.size||this.paletteTween)&&this.visible&&!document.hidden&&(!this.motion.matches||this.drag))this.frame=requestAnimationFrame(this.tick)};
  private draw(dt:number){
   if(this.disposed)return;const t=this.motion.matches?0:this.time;
+  const elapsed=this.entranceStart===null?-1:performance.now()-this.entranceStart;
+  const stackedAt=(this.items.length-1)*110+140,spreadAt=stackedAt+220;
+  const spread=this.entranceStart===null||this.motion.matches?1:THREE.MathUtils.clamp((elapsed-spreadAt)/1100,0,1);
+  const spreadEase=1-Math.pow(1-spread,3);
+  if(this.entranceStart!==null){
+   this.host.dataset.entrance=spread===1?'complete':elapsed<stackedAt?'stacking':elapsed<spreadAt?'stacked':'spreading';
+   this.host.dataset.spread=spread.toFixed(3);
+   if(spread===1){this.entranceStart=null;this.items.forEach(item=>{item.button.disabled=false})}
+  }
   for(const [index,fade] of this.fades){
    const p=this.motion.matches?1:Math.max(0,Math.min(1,(performance.now()-fade.start)/fade.duration)),item=this.items[index];
    item.reveal.value=fade.from+(fade.to-fade.from)*p;item.button.dataset.photoReveal=item.reveal.value.toFixed(3);
@@ -211,14 +221,19 @@ export class FloatingPhotos {
    item.develop.value=THREE.MathUtils.clamp(item.develop.value+Math.sign(target-item.develop.value)*Math.min(step,Math.abs(target-item.develop.value)),0,1);
    if(item.develop.value===0&&this.drag?.index!==i&&this.keyboardIndex!==i)item.freezeTime=null;
    const pose=item.freezeTime??t;
-   item.mesh.position.copy(item.base);item.mesh.position.x+=Math.cos(pose*.24+item.seed)*.045;item.mesh.position.y+=Math.sin(pose*.38+item.seed)*.065;
-   item.mesh.rotation.set(Math.sin(pose*.27+item.seed)*.09,Math.cos(pose*.31+item.seed)*.12,item.angle+Math.sin(pose*.2+item.seed)*.035);
+   const stackZ=i*.012,stackX=Math.sin(item.seed)*.055,stackY=Math.cos(item.seed)*.045;
+   item.mesh.position.set(THREE.MathUtils.lerp(stackX,item.base.x,spreadEase),THREE.MathUtils.lerp(stackY,item.base.y,spreadEase),THREE.MathUtils.lerp(stackZ,item.base.z,spreadEase));
+   const stackScale=Math.min(this.width,this.height)*.42/(Math.sqrt(item.width*item.height)*this.height/(2*Math.tan(THREE.MathUtils.degToRad(19))*9));
+   const scale=THREE.MathUtils.lerp(stackScale,1,spreadEase);
+   item.mesh.scale.set(item.width*scale,item.height*scale,1);
+   item.mesh.position.x+=Math.cos(pose*.24+item.seed)*.045*spreadEase;item.mesh.position.y+=Math.sin(pose*.38+item.seed)*.065*spreadEase;
+   item.mesh.rotation.set(Math.sin(pose*.27+item.seed)*.09*spreadEase,Math.cos(pose*.31+item.seed)*.12*spreadEase,item.angle*(.3+.7*spreadEase)+Math.sin(pose*.2+item.seed)*.035*spreadEase);
    const raised=this.drag?.index===i||item.develop.value>0;item.mesh.material.depthTest=!raised;item.mesh.renderOrder=raised?100:0;
    item.button.dataset.inertia=String(item.velocity.lengthSq()>0);item.button.dataset.develop=item.develop.value.toFixed(3);item.button.dataset.photoReveal=item.reveal.value.toFixed(3);
    item.button.style.setProperty('--photo-development',String(item.develop.value));
    if(!this.renderer){item.button.style.maskSize='12px 12px';item.button.style.maskImage=ditherMask(item.reveal.value)}
    item.mesh.updateMatrixWorld();const center=item.mesh.position.clone().project(this.camera),unit=2*Math.tan(THREE.MathUtils.degToRad(19))*(9-item.mesh.position.z)/this.height;
-   item.button.style.left=((center.x+1)*this.width/2)+'px';item.button.style.top=((1-center.y)*this.height/2)+'px';item.button.style.width=(item.width/unit)+'px';item.button.style.height=(item.height/unit)+'px';item.button.style.transform=`translate(-50%,-50%) rotate(${-item.mesh.rotation.z}rad)`;item.button.style.zIndex=String(raised?100:Math.round(20+item.base.z*10));
+   item.button.style.left=((center.x+1)*this.width/2)+'px';item.button.style.top=((1-center.y)*this.height/2)+'px';item.button.style.width=(item.width*scale/unit)+'px';item.button.style.height=(item.height*scale/unit)+'px';item.button.style.transform=`translate(-50%,-50%) rotate(${-item.mesh.rotation.z}rad)`;item.button.style.zIndex=String(raised?100:Math.round(20+item.mesh.position.z*100));
    if(i===this.focused&&this.post)this.post.uniforms.focus.value.set((center.x+1)/2,(center.y+1)/2);
   });
   if(this.renderer&&this.post&&this.fluidMaterial&&this.target){

@@ -70,14 +70,15 @@ try {
   const listening=args.listening?JSON.parse(await readFile(resolve(args.listening),'utf8')):null;
   await page.route("**/api/listening", route => route.fulfill(listening?{json:listening}:{status:204}));
   await page.route("**/api/weather", route => route.fulfill({ status:204 }));
-  await page.addInitScript(({ theme, phase, company }) => {
+  await page.addInitScript(({ theme, phase, company, scatter }) => {
     localStorage.setItem("cartridge-color-mode", theme); localStorage.setItem("zine-color-mode", theme);
     const companyId=({Google:'search',Search:'search','Google Search':'search',Stadia:'stadia',Gmail:'gmail',Blizzard:'blizzard','Blizzard Entertainment':'blizzard'})[company];
-    window.__review = { armed:phase==='cartridge'&&!company, frozen:false, held:[], phase, company:companyId };
+    window.__review = { armed:Boolean(scatter)||phase==='cartridge'&&!company, frozen:false, held:[], phase, scatter, company:companyId };
     const raf = requestAnimationFrame.bind(window);
     window.requestAnimationFrame = callback => raf(now => {
       const state = window.__review;
       if (state.armed) {
+        if(state.scatter&&document.querySelector('.floating-photo-gallery')?.dataset.entrance===state.scatter)state.frozen=true;
         const dither = document.querySelector('.recent-preview-dither[data-state="revealing"]');
         const book = document.querySelector(".after-hours-book"), progress = Number(book?.dataset.turnProgress);
         const cartridge=document.querySelector('.case-cartridge-stage[data-dissolve="revealing"],.hero-cartridge-stage[data-dissolve="revealing"]'),reveal=Number(cartridge?.dataset.revealProgress);
@@ -89,11 +90,11 @@ try {
         if(state.phase==='resolve'&&hero?.dataset.cartridge===state.company&&surface>.1&&surface<.6)state.frozen=true;
       }
       // Freeze only the target animation, leaving Playwright/other RAFs alive.
-      const target = ["cartridge","fade","resolve"].includes(state.phase) ? "tick" : state.phase === "dither" ? "paint" : "frame";
+      const target = state.scatter||["cartridge","fade","resolve"].includes(state.phase) ? "tick" : state.phase === "dither" ? "paint" : "frame";
       if (state.frozen && callback.name === target) { state.held.push(callback); return; }
       callback(now);
     });
-  }, { theme:args.theme, phase:args.phase, company:args.cartridge });
+  }, { theme:args.theme, phase:args.phase, company:args.cartridge, scatter:args["scatter-at"] });
   await page.goto(new URL(args.path || paths[args.page], baseURL).href, { waitUntil:"domcontentloaded" });
   await page.evaluate(() => document.fonts.ready);
   if(args.page==='favicon'){await expect(page.locator('body')).toHaveClass('favicon-study');await page.locator('img').evaluateAll(images=>Promise.all(images.map(image=>image.decode())));}
@@ -160,9 +161,9 @@ try {
   else await page.evaluate(async () => { const root = document.querySelector(".collection"); if (root) await Promise.allSettled(root.getAnimations().map(animation => animation.finished)); });
   if(args.page==='photos'){
     await expect(page.locator('.floating-photo-gallery')).toHaveAttribute('data-status',/ready|fallback/,wait);
-    await expect(page.locator('.floating-photo-gallery')).toHaveAttribute('data-entrance','complete',wait);
+    if(!args['scatter-at'])await expect(page.locator('.floating-photo-gallery')).toHaveAttribute('data-entrance','complete',wait);
     await expect(page.locator('.zine-header')).toHaveAttribute('data-reveal-ready','true',wait);
-    if(args['scatter-at'])throw new Error('The photo mailer has been replaced by a floating gallery.');
+    if(args['scatter-at']){if(!['stacked','spreading'].includes(args['scatter-at']))throw new Error('Use --scatter-at stacked|spreading.');await expect(page.locator('.floating-photo-gallery')).toHaveAttribute('data-entrance',args['scatter-at'],wait);}
     if(args.develop){
       const photo=page.locator('.floating-photo-hit').nth(Number(args.develop)-1);await photo.focus();await page.keyboard.down(' ');await expect(photo).toHaveAttribute('data-develop','1.000',wait);
     }

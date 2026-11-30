@@ -48,7 +48,7 @@ function Photos(){
   <FloatingGallery controllerRef={gallery} onPaletteChange={(colors,accent)=>setChosenPalette({colors,accent})} active={!selected&&!transitioning&&!exit.exiting} onSelect={select}/>
   <p id="floating-photo-help" className="sr-only">Hold a photograph to develop it, drag to move it, or click to open it. Click empty space to change the palette. With the keyboard, hold Space to develop a focused photograph, use arrow keys to move it, or Enter to open it.</p>
   <button className="photo-change-palette sr-only" type="button" onClick={()=>gallery.current?.cyclePalette()}>Change palette</button>
-  {selected&&<PhotoLightbox photos={filmPhotos} initial={selected.index} opener={selected.opener} chosenPalette={chosenPalette} onPalette={(colors,accent)=>gallery.current?.setPalette(colors,accent)} onClose={close}/>}
+  {selected&&<PhotoLightbox photos={filmPhotos} initial={selected.index} opener={selected.opener} onClose={close}/>}
  </main>;
 }
 createRoot(document.getElementById('root')).render(<Photos/>);
