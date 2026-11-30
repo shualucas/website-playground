@@ -27,3 +27,26 @@ test('the incoming flash clears even while the gallery module is delayed',async(
  await expect(page.locator('#root')).toHaveCSS('visibility','hidden');await expect(page.locator('.after-hours-back')).not.toBeVisible();
  release();await expect(page.locator('.floating-photo-gallery')).toHaveAttribute('data-status','fallback');await expect(page.locator('#root')).toHaveCSS('visibility','visible');
 });
+
+test('desktop camera preview stays hidden behind the opaque flash until navigation completes',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.goto('/');await expect(page.locator('.collection')).toHaveAttribute('data-presented','true',{timeout:15000});
+ const camera=page.locator('#film-camera-link');await camera.hover();
+ const preview=page.locator('.recent-project-preview[data-visible="true"]');await expect(preview).toBeVisible();
+ let release;const held=new Promise(resolve=>release=resolve);await page.route('**/photos/',async route=>{await held;await route.continue()});
+ const cdp=await page.context().newCDPSession(page);
+ const read=async expression=>(await cdp.send('Runtime.evaluate',{expression,returnByValue:true})).result.value;
+ const navigation=camera.click();
+ try{
+  // CDP can sample the old document while a provisional navigation is held.
+  await expect.poll(()=>read("Boolean(document.querySelector('.camera-page-flash'))")).toBe(true);
+  expect(await read("getComputedStyle(document.querySelector('.camera-page-flash')).backgroundColor")).toBe('rgb(11, 12, 11)');
+  // Chromium freezes the old animation timeline during a pending navigation.
+  // Finish its decay explicitly to inspect the fully faded source document.
+  await read("document.getAnimations().filter(a=>a.animationName==='camera-flash-decay').forEach(a=>a.finish())");
+  await expect.poll(()=>read("Number(getComputedStyle(document.querySelector('.camera-page-flash'),'::before').opacity)")).toBe(0);
+  expect(await read("[...document.querySelectorAll('#root *')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible').length")).toBe(0);
+  expect(await read("getComputedStyle(document.querySelector('.camera-page-flash')).opacity")).toBe('1');
+ }finally{release();await navigation}
+ await expect(page).toHaveURL(/\/photos\/$/);
+});

@@ -169,7 +169,8 @@ export class FloatingPhotos {
  private keyUp=(event:KeyboardEvent)=>{if(event.key!==' ')return;event.preventDefault();if(this.keyboardIndex!==null){this.items[this.keyboardIndex].developTarget=0;this.keyboardIndex=null;this.draw(0)}};
  private startEntrance(){
   this.host.dataset.entrance='stacking';
-  const start=performance.now()+(document.documentElement.dataset.cameraEntry==='true'?220:80);
+  const revealAt=Number(document.documentElement.dataset.cameraRevealAt)||0;
+  const start=performance.now()+Math.max(80,revealAt-Date.now());
   this.entranceStart=start;
   this.items.forEach((item,i)=>{item.button.disabled=!this.motion.matches;this.fades.set(i,{from:0,to:1,start:start+item.entranceRank*110,duration:140,done:()=>{}})});
  }
@@ -200,7 +201,6 @@ export class FloatingPhotos {
   const color=1-soften(spread);
   if(this.post)this.post.uniforms.entranceColor.value=color;
   this.host.dataset.entranceColor=color.toFixed(3);
-  const growth=soften(THREE.MathUtils.clamp(elapsed/stackedAt,0,1));
   if(this.entranceStart!==null){
    this.host.dataset.entrance=spread===1?'complete':elapsed<stackedAt?'stacking':elapsed<spreadAt?'stacked':'spreading';
    this.host.dataset.spread=spread.toFixed(3);
@@ -233,7 +233,7 @@ export class FloatingPhotos {
    const spreadEase=soften(progress);
    const stackZ=item.entranceRank*.012,stackX=Math.sin(item.seed)*.055,stackY=Math.cos(item.seed)*.045;
    item.mesh.position.set(THREE.MathUtils.lerp(stackX,item.base.x,spreadEase),THREE.MathUtils.lerp(stackY,item.base.y,spreadEase),THREE.MathUtils.lerp(stackZ,item.base.z,spreadEase));
-   const stackScale=Math.min(this.width,this.height)*.42*(.28+.72*growth)/(Math.sqrt(item.width*item.height)*this.height/(2*Math.tan(THREE.MathUtils.degToRad(19))*9));
+   const stackScale=Math.min(this.width,this.height)*.42*(.28+.72*item.entranceRank/Math.max(1,this.items.length-1))/(Math.sqrt(item.width*item.height)*this.height/(2*Math.tan(THREE.MathUtils.degToRad(19))*9));
    const scale=THREE.MathUtils.lerp(stackScale,1,spreadEase);
    item.mesh.scale.set(item.width*scale,item.height*scale,1);
    item.mesh.position.x+=Math.cos(pose*.24+item.seed)*.045*spreadEase;item.mesh.position.y+=Math.sin(pose*.38+item.seed)*.065*spreadEase;

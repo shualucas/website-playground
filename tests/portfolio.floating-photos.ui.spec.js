@@ -71,7 +71,9 @@ test('photos stack completely before spreading, and a stationary hold develops w
  const order=await photos.evaluateAll(items=>items.map(el=>({rank:Number(el.dataset.entranceRank),index:Number(el.dataset.photoIndex)})).sort((a,b)=>a.rank-b.rank).map(p=>p.index));
  for(let i=0;i<8;i++)expect(filmPhotos[order[i]].width>filmPhotos[order[i]].height).toBe(i%2===1);
  const stack=await gallery.evaluate(el=>new Promise(resolve=>{const sample=()=>{if(el.dataset.entrance!=='stacked'){requestAnimationFrame(sample);return}resolve([...el.querySelectorAll('.floating-photo-hit')].map(p=>({x:parseFloat(p.style.left),y:parseFloat(p.style.top),reveal:p.dataset.photoReveal,disabled:p.disabled})))};sample()}));
- expect((await photos.first().boundingBox()).width).toBeGreaterThan(smallWidth*1.8);await expect(gallery).toHaveAttribute('data-entrance-color','1.000');
+ expect((await photos.first().boundingBox()).width).toBeCloseTo(smallWidth,0);
+ const sizes=await photos.evaluateAll(items=>items.map(el=>({rank:Number(el.dataset.entranceRank),area:parseFloat(el.style.width)*parseFloat(el.style.height)})).sort((a,b)=>a.rank-b.rank));
+ for(let i=1;i<sizes.length;i++)expect(sizes[i].area).toBeGreaterThan(sizes[i-1].area);await expect(gallery).toHaveAttribute('data-entrance-color','1.000');
  expect(stack.every(p=>p.reveal==='1.000'&&p.disabled)).toBe(true);expect(Math.max(...stack.map(p=>p.x))-Math.min(...stack.map(p=>p.x))).toBeLessThan(35);
  await expect(gallery).toHaveAttribute('data-entrance','complete');
  await expect(gallery).toHaveAttribute('data-entrance-color','0.000');
