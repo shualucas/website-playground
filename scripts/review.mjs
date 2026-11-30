@@ -12,7 +12,7 @@ const { values: args } = parseArgs({ options: {
   theme:{ type:"string", default:"light" }, motion:{ type:"string", default:"normal" },
   hover:{ type:"string" }, control:{ type:"string" }, cartridge:{ type:"string" }, phase:{ type:"string", default:"settled" },
   output:{ type:"string" }, port:{ type:"string", default:"3000" }, help:{ type:"boolean" },
-  listening:{ type:"string" }, history:{ type:"boolean" },
+  listening:{ type:"string" }, history:{ type:"boolean" }, "share-image":{type:"boolean"},
   "open-photos":{type:"boolean"}, "photo-dither":{type:"boolean"}, develop:{type:"string"}, palette:{type:"string"}, photo:{type:"string"}, "scatter-at":{type:"string"},
 } });
 const paths = { home:"/", resume:"/resume/", zine:"/after-hours/", photos:"/photos/", archive:"/zine/", favicon:"/favicon-studies/index.html" };
@@ -192,6 +192,18 @@ try {
     }
   }
   if(args.history){await page.getByRole('button',{name:'Show last five songs',exact:true}).click();await expect(page.getByRole('region',{name:'Recently listened'})).toBeVisible(wait)}
+  if(args['share-image']) {
+    if(args.page!=='home'||args.theme!=='dark'||args.cartridge||args.hover||width!==1200||height!==630)throw new Error('Share images require the default dark home cartridge at 1200×630.');
+    await page.addStyleTag({content:`
+      body { background:#000 !important; }
+      body * { visibility:hidden !important; }
+      #hero-cartridge, #hero-cartridge * { visibility:visible !important; }
+      #hero-cartridge { position:fixed !important; left:200px !important; top:15px !important; width:800px !important; height:600px !important; margin:0 !important; opacity:1 !important; transform:none !important; filter:grayscale(1) !important; }
+      .hero-cartridge-stage { width:400px !important; height:300px !important; transform:scale(2) !important; transform-origin:top left !important; image-rendering:pixelated; }
+    `});
+    await page.waitForFunction(()=>{const c=document.querySelector('.hero-cartridge-stage canvas');return c&&c.width===400});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  }
   await mkdir(dirname(output), { recursive:true }); await page.screenshot({ path:output });
   console.log(`Saved ${output}`);
   if (errors.length) throw new Error(errors.join("\n"));
