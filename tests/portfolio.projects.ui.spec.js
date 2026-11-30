@@ -968,7 +968,7 @@ test('Search Labs motion comps follow the story with responsive playback and red
 });
 
 
-test('camera and zine previews follow their rows while case study previews track the cursor',async({page})=>{
+test('camera and zine previews center on the whole project list while case study previews track the cursor',async({page})=>{
  await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
  const nav=page.getByRole('navigation',{name:'Recent projects'}),preview=nav.locator('.recent-project-preview');
  for(const id of ['rave-flyer-zine','film','ai-mode-nudges']){
@@ -978,7 +978,7 @@ test('camera and zine previews follow their rows while case study previews track
   if(id==='ai-mode-nudges')await expect.poll(()=>nav.evaluate(el=>el.style.getPropertyValue('--preview-offset'))).not.toBe(before);
   else{
    await expect(nav).toHaveCSS('--preview-offset',before);
-   const center=await preview.locator('.recent-preview-art').boundingBox();expect(center.y+center.height/2).toBeCloseTo(box.y+box.height/2,0);
+   const center=await preview.locator('.recent-preview-art').boundingBox(),list=await nav.locator('.recent-project-list').boundingBox();expect(center.y+center.height/2).toBeCloseTo(list.y+list.height/2,0);
   }
  }
 });

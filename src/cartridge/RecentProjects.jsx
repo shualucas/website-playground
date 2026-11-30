@@ -54,12 +54,9 @@ export function RecentProjects({onOpen,dark,ready,hidden,exiting,onPreviewChange
   const release=()=>{if(!canHover)return;const id=focus.current??pointer.current;if(id)select(id,projects.findIndex(p=>p.id===id));else dismiss()};
   const toggle=(id,index)=>{if(active===id&&visible)dismiss();else select(id,index)};
   const positionPreview=(y,id=active)=>{
-    if(["film","zine"].includes(previews[id]?.kind)){
-      const row=navigation.current?.querySelector(`[data-project="${id}"] .recent-project-link`)?.getBoundingClientRect();
-      if(row)y=row.top+row.height/2;
-    }
     if(!browser.current)return;
     const bounds=browser.current.getBoundingClientRect();
+    if(["film","zine"].includes(previews[id]?.kind))y=bounds.top+bounds.height/2;
     const height=browser.current.querySelector(".recent-preview-art")?.getBoundingClientRect().height??0;
     const center=Math.max(16+height/2,Math.min(innerHeight-16-height/2,y));
     navigation.current?.style.setProperty("--preview-offset",`${center-bounds.top-bounds.height/2}px`);
