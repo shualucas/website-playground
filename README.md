@@ -13,7 +13,7 @@ React 19, Vite, and imperative Three.js. The home page has a monochrome dithered
 | `/photos/` | `src/photos/main.jsx`, `FloatingPhotos.ts`, `floating-shaders.ts`, `PhotoLightbox.jsx`, `src/content/film-photos.js` |
 | `/zine/` | Archived portfolio: `src/main.jsx`, `src/style.css`. Preserve it. |
 
-Navigation back buttons and footer links use the About link's dotted underline and color emphasis on hover or keyboard focus. Résumé Page/Read and Download controls retain their native treatments, as do theme dots. `?hover=marks`, `?hover=dot`, and `?hover=stamp` retain the comparison previews. In About, a résumé-style left arrow labeled “Back” replaces both the time and weather in the header and uses the shared entrance animation.
+Footer links use dotted underlines and color emphasis on hover or keyboard focus. Navigation back buttons use color emphasis alone. Résumé Page/Read and Download controls retain their native treatments, as do theme dots. `?hover=marks`, `?hover=dot`, and `?hover=stamp` retain the comparison previews. In About, a résumé-style, arrow-only “Back to my work” control replaces both the time and weather in the header and uses the shared entrance animation.
 
 The floating résumé enters through a 1.35-second ordered dither dissolve and turn, then floats with wider ambient rotation, all on its existing clock. It uses the photos' nine-level ordered dithering and subtle film grain while retaining opaque paper and printed lettering, with a matching static canvas fallback. Its existing clock still owns tilt, folds, floating motion, and grain. Read mode and the downloadable PDF keep their original presentation.
 

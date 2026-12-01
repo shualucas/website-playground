@@ -34,11 +34,11 @@ test('default footer hover and focus match the dotted About link without decorat
 
 test('resume decorates its back control while other resume controls retain their own behavior',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/resume/');
- const back=page.locator('.resume-home-link');await back.hover();await expect(back).toHaveAttribute('data-hover-active','true');await expect(back.locator('.link-copy')).toHaveCSS('text-decoration-style','dotted');
+ const back=page.locator('.resume-home-link');await back.hover();await expect(back).toHaveAttribute('data-hover-active','true');await expect(back).toHaveAttribute('data-hover-kind','highlight');await expect(back.locator('.link-copy')).toHaveCSS('text-decoration-line','none');
  for(const target of [page.getByRole('button',{name:'Read',exact:true}),page.getByRole('link',{name:'Download PDF'})]){await target.hover();await expect(target).not.toHaveClass(/control-hover-target/);await expect(target.locator('.control-hover-indicator')).toHaveCount(0)}await page.locator('.theme-toggle').hover();await expect(page.locator(active)).toHaveCount(0);
 });
 
-test('dotted text emphasis decorates every page back link without changing Home actions',async({page})=>{
+test('navigation uses color-only emphasis while footer links retain dotted underlines',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.emulateMedia({reducedMotion:'no-preference'});
  for(const [path,selector]of[
   ['/?project=ai-mode-nudges&view=case-study','.case-study-nav .back-to-zine'],
@@ -46,8 +46,9 @@ test('dotted text emphasis decorates every page back link without changing Home 
   ['/after-hours/','.zine-header .after-hours-back'],
   ['/resume/','.resume-home-link'],
  ]){
-  await page.goto(path);const home=page.locator(selector);await home.hover();await expect(home).toHaveAttribute('data-hover-kind','underline');await expect(home).toHaveAttribute('data-hover-active','true');
-  await expect(home.locator('.link-copy')).toHaveCSS('text-decoration-style','dotted');await expect(home.locator('.link-copy')).toHaveCSS('text-decoration-line','underline');
+  await page.goto(path);const home=page.locator(selector);await home.hover();await expect(home).toHaveAttribute('data-hover-kind','highlight');await expect(home).toHaveAttribute('data-hover-active','true');
+  await expect(home.locator('.link-copy')).toHaveCSS('text-decoration-line','none');
+  const ink=await home.evaluate(el=>getComputedStyle(el).getPropertyValue('--ui-text').trim());await expect(home).toHaveCSS('color',await home.evaluate((el,ink)=>{const span=document.createElement('span');span.style.color=ink;el.append(span);const color=getComputedStyle(span).color;span.remove();return color},ink));
   if(await home.evaluate(el=>el.tagName==='A'))await expect(home).toHaveAttribute('href','/');
   await home.click();await expect(page).toHaveURL(url=>url.pathname==='/'&&!url.searchParams.has('view'));await expect(page.locator('.collection-intro')).toBeVisible();
  }

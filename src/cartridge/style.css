@@ -302,5 +302,5 @@ body:has(.camera-page-flash) #root,body:has(.camera-page-flash) #root * { visibi
 .camera-model[data-arming="true"]:not([data-ready-visible="false"]):has(.film-camera-dock[data-status="ready"]) .camera-ready-light { opacity:1; box-shadow:0 0 7px 3px #ff3b30,0 0 22px 9px #ff3b3080; }
 
 .home-back-nav { margin-right:auto; color:var(--ui-muted); font-size:13px; }
-.header-work-back { display:inline-flex; align-items:center; min-height:44px; padding:0; font:inherit; color:inherit; }
+.header-work-back { display:inline-flex; align-items:center; justify-content:flex-start; min-width:44px; min-height:44px; padding:0; font:inherit; color:inherit; }
 .header-work-back .link-copy { display:inline-flex; align-items:center; gap:9px; }

@@ -82,7 +82,7 @@ function App() {
   },[reading]);
   return <>
     <main ref={content} onClick={pageExit.onLinkClick} className="collection" data-hero="inline" data-reveal-flow="page" data-status={status} data-presented="true" data-project-browsing={Boolean(previewingProject)} data-exiting={pageExit.exiting} inert={reading||pageExit.exiting?true:undefined}>
-      <header className="collection-header">{about?<nav data-reveal data-reveal-at="0" className="home-back-nav" aria-label="Main navigation"><button className="header-work-back" type="button" onClick={()=>showAbout(false)}><span className="link-copy"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Back</span></button></nav>:<LocationMeta/>}<ThemeToggle data-reveal dark={dark} onToggle={setDark}/></header>
+      <header className="collection-header">{about?<nav data-reveal data-reveal-at="0" className="home-back-nav" aria-label="Main navigation"><button className="header-work-back" type="button" aria-label="Back to my work" onClick={()=>showAbout(false)}><span className="link-copy"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg></span></button></nav>:<LocationMeta/>}<ThemeToggle data-reveal dark={dark} onToggle={setDark}/></header>
       <AboutContent about={about}>{displayed=><>
       <section className="collection-hero" aria-label="Introduction and career cartridges">
         <Intro aboutExiting={about&&!displayed} active={!displayed&&!reading&&!pageExit.exiting} previewColor={previewingProject?.color} onStatusChange={setStatus} onAbout={()=>showAbout(true)}/>

@@ -4,14 +4,14 @@ import {inkStampFrames,inkImpressionFrames} from './ink-stamp';
 // Keep the photo/project effects separate from these native navigation controls.
 const targets='.profile-links a,.case-study-nav a,.case-study-nav button:not(.theme-toggle),.zine-header a,.zine-header button:not(.theme-toggle),.resume-home-link,.resume-page-back,.header-work-back,.about-link';
 
-/** Dotted text emphasis for navigation and footer links; optional legacy previews. */
+/** Dotted footer links and color-only navigation emphasis; optional legacy previews. */
 export function useLinkHovers(){
  useEffect(()=>{
   const pointer=matchMedia('(hover:hover) and (pointer:fine)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const links=new Set(),marks=new Map(),groups=new Map(),stamps=new Map(),stampAnimations=new Map(),impressions=new Map(),impressionAnimations=new Map();
   let hovered=null,focused=null,current=null,currentDot=null;
   const size=new ResizeObserver(()=>place());
-  const mode=host=>{const preview=new URLSearchParams(location.search).get('hover');return ['marks','dot','stamp'].includes(preview)?preview:'underline'};
+  const mode=host=>{const preview=new URLSearchParams(location.search).get('hover');return ['marks','dot','stamp'].includes(preview)?preview:host.closest('.profile-links')?'underline':'highlight'};
   const allowed=host=>host?.isConnected&&!host.closest('[inert],[hidden],[aria-hidden="true"]')&&!host.matches(':disabled');
   const label=host=>host.querySelector('.link-copy')||host.querySelector(':scope > span:not(.control-hover-indicator)')||host.querySelector('svg')||host;
   const markFor=host=>{
@@ -55,7 +55,7 @@ export function useLinkHovers(){
    if(!allowed(current))return;
    const ink=current.dataset.hoverColor||current.dataset.ditherColor||'var(--ui-text)',copy=label(current),rect=copy.getBoundingClientRect();
    current.style.setProperty('--control-ink',ink);
-   if(current.dataset.hoverKind==='underline')return;
+   if(['underline','highlight'].includes(current.dataset.hoverKind))return;
    if(current.dataset.hoverKind==='impression'){
     const host=current.getBoundingClientRect(),plate=impressionFor(current);
     Object.assign(plate.style,{left:rect.left-host.left-7+'px',top:rect.top-host.top-5+'px',width:rect.width+14+'px',height:rect.height+10+'px'});
@@ -87,7 +87,7 @@ export function useLinkHovers(){
    if(current){place();if(changed&&current.dataset.hoverKind==='stamp')printStamp(current,true);if(changed&&current.dataset.hoverKind==='impression')printImpression(current,true)}
   };
   const scan=()=>{
-   const preview=new URLSearchParams(location.search).get('hover');document.documentElement.dataset.linkHover=['marks','dot','stamp'].includes(preview)?preview:'underline';
+   const preview=new URLSearchParams(location.search).get('hover');document.documentElement.dataset.linkHover=['marks','dot','stamp'].includes(preview)?preview:'contextual';
    for(const link of document.querySelectorAll(targets))if(!links.has(link)){links.add(link);link.classList.add('control-hover-target');link.dataset.hoverKind=mode(link);link.dataset.hoverActive='false'}
    for(const link of links)if(!link.isConnected){marks.get(link)?.remove();marks.delete(link);stampAnimations.get(link)?.cancel();stampAnimations.delete(link);stamps.get(link)?.remove();stamps.delete(link);impressionAnimations.get(link)?.forEach(animation=>animation.cancel());impressionAnimations.delete(link);impressions.get(link)?.remove();impressions.delete(link);links.delete(link)}
    for(const [group,state] of groups)if(!group.isConnected){state.dot.remove();groups.delete(group)}
