@@ -4,7 +4,7 @@ test.beforeEach(async({page})=>{await page.addInitScript(()=>localStorage.setIte
 const active='.traveling-dot[data-active="true"],.control-hover-target[data-hover-active="true"] :is(.registration-marks,.ink-stamp,.ink-impression)';
 
 test('the dot preview shares a traveling dot and keeps footer text and native targets still',async({page})=>{
- await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');await page.evaluate(()=>document.fonts.ready);
+ await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/?hover=dot');await page.evaluate(()=>document.fonts.ready);
  const footer=page.getByRole('navigation',{name:'Connect with Josh'}),linkedin=footer.getByRole('link',{name:'LinkedIn'}),resume=footer.getByRole('link',{name:'Résumé',exact:true});
  for(const dark of [false,true]){
   if(dark){await page.getByRole('button',{name:'Switch to dark mode'}).click();await expect(page.locator('html')).not.toHaveClass(/theme-transition/);}
@@ -24,21 +24,21 @@ test('the dot preview shares a traveling dot and keeps footer text and native ta
  await expect(page.locator('.control-dither')).toHaveCount(0);
 });
 
-test('default traveling dots support keyboard footer navigation without background plates',async({page})=>{
+test('default footer hover and focus match the dotted About link without decorative plates',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
  const footer=page.getByRole('navigation',{name:'Connect with Josh'}),resume=footer.getByRole('link',{name:'Résumé',exact:true});
- await resume.focus();await expect(resume).toHaveAttribute('data-hover-kind','dot');await expect(footer.locator('.traveling-dot')).toHaveAttribute('data-active','true');
- await expect(footer.locator('.traveling-dot')).toHaveCSS('transition-duration','0s');await expect(page.locator('.exposure-strip,.ink-impression')).toHaveCount(0);
+ await resume.focus();await expect(resume).toHaveAttribute('data-hover-kind','underline');await expect(resume.locator('.link-copy')).toHaveCSS('text-decoration-style','dotted');await expect(resume.locator('.link-copy')).toHaveCSS('text-decoration-line','underline');
+ await expect(page.locator('.traveling-dot,.exposure-strip,.ink-impression')).toHaveCount(0);
  await resume.click();await expect(page).toHaveURL(/\/resume\/$/);
 });
 
 test('resume decorates its back control while other resume controls retain their own behavior',async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/resume/');
- const back=page.locator('.resume-home-link');await back.hover();await expect(back).toHaveAttribute('data-hover-active','true');await expect(page.locator('.resume-back-nav .traveling-dot')).toHaveAttribute('data-active','true');
- for(const target of [page.getByRole('button',{name:'Read',exact:true}),page.getByRole('link',{name:'Download PDF'})]){await target.hover();await expect(target).toHaveAttribute('data-hover-kind','dot');await expect(page.locator('.resume-toolbar .traveling-dot')).toHaveAttribute('data-active','true')}await page.locator('.theme-toggle').hover();await expect(page.locator(active)).toHaveCount(0);
+ const back=page.locator('.resume-home-link');await back.hover();await expect(back).toHaveAttribute('data-hover-active','true');await expect(back.locator('.link-copy')).toHaveCSS('text-decoration-style','dotted');
+ for(const target of [page.getByRole('button',{name:'Read',exact:true}),page.getByRole('link',{name:'Download PDF'})]){await target.hover();await expect(target).not.toHaveClass(/control-hover-target/);await expect(target.locator('.control-hover-indicator')).toHaveCount(0)}await page.locator('.theme-toggle').hover();await expect(page.locator(active)).toHaveCount(0);
 });
 
-test('registration marks decorate current-page navigation without changing Home actions',async({page})=>{
+test('dotted text emphasis decorates every page back link without changing Home actions',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.emulateMedia({reducedMotion:'no-preference'});
  for(const [path,selector]of[
   ['/?project=ai-mode-nudges&view=case-study','.case-study-nav .back-to-zine'],
@@ -46,8 +46,8 @@ test('registration marks decorate current-page navigation without changing Home 
   ['/after-hours/','.zine-header .after-hours-back'],
   ['/resume/','.resume-home-link'],
  ]){
-  await page.goto(path);const home=page.locator(selector);await home.hover();await expect(home).toHaveAttribute('data-hover-kind','dot');await expect(home).toHaveAttribute('data-hover-active','true');
-  await expect(page.locator('.traveling-dot[data-active="true"]')).toHaveCSS('opacity','1');
+  await page.goto(path);const home=page.locator(selector);await home.hover();await expect(home).toHaveAttribute('data-hover-kind','underline');await expect(home).toHaveAttribute('data-hover-active','true');
+  await expect(home.locator('.link-copy')).toHaveCSS('text-decoration-style','dotted');await expect(home.locator('.link-copy')).toHaveCSS('text-decoration-line','underline');
   if(await home.evaluate(el=>el.tagName==='A'))await expect(home).toHaveAttribute('href','/');
   await home.click();await expect(page).toHaveURL(url=>url.pathname==='/'&&!url.searchParams.has('view'));await expect(page.locator('.collection-intro')).toBeVisible();
  }

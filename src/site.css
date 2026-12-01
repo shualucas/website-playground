@@ -78,3 +78,9 @@ svg { display:block; flex-shrink:0; }
 .control-hover-target[data-hover-kind="impression"][data-hover-active="true"] .ink-impression { opacity:1; transform:rotate(-1.2deg) scale(1); }
 .control-hover-target[data-hover-kind="impression"][data-hover-active="true"] .link-copy { color:#0b0c0b; text-decoration:none; }
 @media(prefers-reduced-motion:reduce){ .ink-impression,.control-hover-target[data-hover-kind="impression"] .link-copy { transition:none!important; } }
+
+/* Match the About link: dotted text decoration and a simple ink-color emphasis. */
+.control-hover-target[data-hover-kind="underline"] { transition:color 160ms ease; }
+.control-hover-target[data-hover-kind="underline"][data-hover-active="true"] .link-copy,
+.control-hover-target[data-hover-kind="underline"][data-hover-active="true"]:not(:has(.link-copy)) { text-decoration-line:underline; text-decoration-style:dotted; text-decoration-thickness:1px; text-underline-offset:4px; text-decoration-skip-ink:none; text-underline-position:from-font; }
+@media(prefers-reduced-motion:reduce) { .control-hover-target[data-hover-kind="underline"] { transition:none!important; } }

@@ -190,3 +190,14 @@ test('About replaces time and weather with a résumé-style Back control and res
  await page.getByRole('button',{name:'about me',exact:true}).click();
  const back=page.getByRole('button',{name:'Back',exact:true});await expect(back).toBeVisible();await expect(page.locator('.location-meta')).toHaveCount(0);await expect(page.locator('.collection-header time')).toHaveCount(0);await expect(back.locator('svg path')).toHaveAttribute('d','M20 12H4m6-6-6 6 6 6');await back.click();await expect(page.locator('.location-meta')).toContainText('58°F');await expect(back).toHaveCount(0);await expect(page.locator('.recent-projects')).toBeVisible();
 });
+
+
+test('About Back control uses the shared entrance and becomes interactive after it finishes',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
+ await expect(page.locator('.about-return-anchor').locator('..')).toHaveAttribute('data-reveal-ready','true');
+ await page.getByRole('button',{name:'about me',exact:true}).click();const nav=page.locator('.home-back-nav');
+ await expect(nav).toHaveAttribute('data-reveal-state','visible');
+ const entering=await nav.evaluate(el=>{const a=el.getAnimations().find(a=>a.animationName==='content-reveal');if(!a)throw Error('Missing Back entrance');a.pause();a.currentTime=250;const opacity=Number(getComputedStyle(el).opacity),inert=el.inert;a.finish();return{opacity,inert}});
+ expect(entering.opacity).toBeGreaterThan(0);expect(entering.opacity).toBeLessThan(1);expect(entering.inert).toBe(true);await expect(nav).toHaveAttribute('data-reveal-ready','true');
+ await page.getByRole('button',{name:'Back',exact:true}).click();await expect(nav).toHaveCount(0);
+});
