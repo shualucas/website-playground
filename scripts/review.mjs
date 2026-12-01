@@ -188,7 +188,6 @@ try {
     if(await control.evaluate(el=>el.classList.contains('control-hover-target'))){
       await expect(control).toHaveAttribute('data-hover-active','true',wait);
       if(await control.getAttribute('data-hover-kind')==='impression'){await expect(control.locator('.ink-impression')).toHaveAttribute('data-state','printed',wait);await control.locator('.ink-impression').evaluate(async el=>{await Promise.allSettled(el.getAnimations().map(a=>a.finished))});}
-      else if(await control.getAttribute('data-hover-kind')==='expose'){await expect(control.locator('.exposure-strip')).toHaveCSS('opacity','1',wait);await expect(control.locator('.exposure-strip')).toHaveCSS('transform','matrix(1, 0, 0, 1, 0, 0)',wait);}
       else if(await control.getAttribute('data-hover-kind')==='stamp')await expect(control.locator('.ink-stamp')).toHaveAttribute('data-state','printed',wait);
       else if(await control.getAttribute('data-hover-kind')==='dot')await expect.poll(()=>page.locator('.traveling-dot[data-active="true"]').evaluate(el=>el.getAnimations().length),wait).toBe(0);
       else await expect.poll(()=>control.locator('.registration-marks').evaluate(el=>el.getAnimations({subtree:true}).length),wait).toBe(0);

@@ -13,7 +13,7 @@ React 19, Vite, and imperative Three.js. The home page has a monochrome dithered
 | `/photos/` | `src/photos/main.jsx`, `FloatingPhotos.ts`, `floating-shaders.ts`, `PhotoLightbox.jsx`, `src/content/film-photos.js` |
 | `/zine/` | Archived portfolio: `src/main.jsx`, `src/style.css`. Preserve it. |
 
-Navigation and footer links share a crisp inverse exposure strip with stepped film-like edges. The text stays in place and reverses against the high-contrast strip; keyboard focus receives the same treatment, touch has no sticky hover, and reduced motion is immediate. Theme dots keep their own treatment. `?hover=marks`, `?hover=dot`, and `?hover=stamp` retain the legacy comparison previews. In About, the header keeps local time and replaces the weather with “Back to my work.”
+Navigation and footer links share a traveling dot that moves between labels without shifting their text. Keyboard focus receives the same treatment, touch has no sticky hover, and reduced motion is immediate. Theme dots keep their own treatment. `?hover=marks`, `?hover=dot`, and `?hover=stamp` retain the comparison previews. In About, a résumé-style left arrow labeled “Back” replaces both the time and weather in the header.
 
 The floating résumé enters through a 1.35-second ordered dither dissolve and turn, then floats with wider ambient rotation, all on its existing clock. It uses the photos' nine-level ordered dithering and subtle film grain while retaining opaque paper and printed lettering, with a matching static canvas fallback. Its existing clock still owns tilt, folds, floating motion, and grain. Read mode and the downloadable PDF keep their original presentation.
 

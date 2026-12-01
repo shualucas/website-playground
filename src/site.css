@@ -78,10 +78,3 @@ svg { display:block; flex-shrink:0; }
 .control-hover-target[data-hover-kind="impression"][data-hover-active="true"] .ink-impression { opacity:1; transform:rotate(-1.2deg) scale(1); }
 .control-hover-target[data-hover-kind="impression"][data-hover-active="true"] .link-copy { color:#0b0c0b; text-decoration:none; }
 @media(prefers-reduced-motion:reduce){ .ink-impression,.control-hover-target[data-hover-kind="impression"] .link-copy { transition:none!important; } }
-
-/* An exposed film edge: a crisp inverse strip behind a stationary label. */
-.exposure-strip { position:absolute; z-index:-1; background:var(--ui-text); opacity:0; transform:scaleX(.7); transform-origin:left; clip-path:polygon(3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px),0 3px,3px 3px); transition:opacity 90ms ease,transform 160ms steps(4,end); }
-.control-hover-target[data-hover-kind="expose"][data-hover-active="true"] .exposure-strip { opacity:1; transform:scaleX(1); }
-.control-hover-target[data-hover-kind="expose"][data-hover-active="true"],.control-hover-target[data-hover-kind="expose"][data-hover-active="true"] .link-copy { color:var(--scene-bg)!important; text-decoration:none; }
-.control-hover-target[data-hover-kind="expose"] .link-copy { position:relative; }
-@media(prefers-reduced-motion:reduce) { .exposure-strip { transition:none!important; } }

@@ -184,10 +184,9 @@ test('community letters gather while the word compresses, then settle without sh
 });
 
 
-test('About replaces weather with a header return control and restores it on return',async({page})=>{
+test('About replaces time and weather with a résumé-style Back control and restores metadata on return',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
  await expect(page.locator('.location-meta')).toContainText('58°F');
  await page.getByRole('button',{name:'about me',exact:true}).click();
- const back=page.getByRole('button',{name:'Back to my work',exact:true});await expect(back).toBeVisible();await expect(page.locator('.location-meta')).not.toContainText('58°F');
- await expect(page.locator('.location-meta time')).toBeVisible();await back.click();await expect(page.locator('.location-meta')).toContainText('58°F');await expect(back).toHaveCount(0);await expect(page.locator('.recent-projects')).toBeVisible();
+ const back=page.getByRole('button',{name:'Back',exact:true});await expect(back).toBeVisible();await expect(page.locator('.location-meta')).toHaveCount(0);await expect(page.locator('.collection-header time')).toHaveCount(0);await expect(back.locator('svg path')).toHaveAttribute('d','M20 12H4m6-6-6 6 6 6');await back.click();await expect(page.locator('.location-meta')).toContainText('58°F');await expect(back).toHaveCount(0);await expect(page.locator('.recent-projects')).toBeVisible();
 });
