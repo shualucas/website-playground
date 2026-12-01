@@ -1,3 +1,4 @@
+import {ditherMask} from "../photos/dither-transition";
 import type { PaperSurface } from "./PaperSurface";
 const REST_PITCH = -20, REST_YAW = -12, REST_ROLL = -3;
 const TAP_SLOP = 6;
@@ -11,6 +12,8 @@ export class FloatingPaper {
   private frame = 0;
   private last = 0;
   private time = 0;
+  private introTime=0;
+  private introReady=false;
   private disposed = false;
   private visible = true;
   private motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -54,9 +57,9 @@ export class FloatingPaper {
     this.onMotion();
     this.ready=import("./PaperSurface").then(({PaperSurface})=>{
       if(this.disposed)return false;
-      this.surface=new PaperSurface(host,()=>this.paint());this.paint();return true;
+      this.surface=new PaperSurface(host,()=>this.paint());this.introReady=true;this.paint();this.schedule();return true;
     }).catch(async()=>{
-      if(!this.disposed){const {createPaperDitherFallback}=await import('./paper-dither');if(!this.disposed){this.fallbackDither=createPaperDitherFallback(host);host.dataset.surface="fallback"}}
+      if(!this.disposed){const {createPaperDitherFallback}=await import('./paper-dither');if(!this.disposed){this.fallbackDither=createPaperDitherFallback(host);host.dataset.surface="fallback";this.introReady=true;this.paint();this.schedule()}}
       return true;
     });
   }
@@ -73,7 +76,7 @@ export class FloatingPaper {
   }
   private onDown = (event: PointerEvent) => {
     this.tapEligible = false;
-    if(!this.active)return;
+    if(!this.active||!this.introReady||(!this.motion.matches&&this.introTime<1.35))return;
     if (this.grip) { this.grip.moved = true; return; }
     if (event.button !== 0 || !event.isPrimary || this.isContact(event) || !this.onPaper(event)) return;
     this.grip = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, touch: event.pointerType === "touch" };
@@ -84,7 +87,7 @@ export class FloatingPaper {
   };
   private onMove = (event: PointerEvent) => {
     const grip = this.grip;
-    if(!this.active)return;
+    if(!this.active||!this.introReady||(!this.motion.matches&&this.introTime<1.35))return;
     if (!grip) {if(event.pointerType!=="touch"){this.hovered=this.onPaper(event);if(this.motion.matches)this.paint();else this.schedule()}return;}
     if(event.pointerId !== grip.id)return;
     const dx = event.clientX - grip.x, dy = event.clientY - grip.y;
@@ -139,6 +142,7 @@ export class FloatingPaper {
   private onMotion = () => {
     if (this.grip) this.release();
     this.velocityPitch = this.velocityYaw = 0;
+    if(this.motion.matches)this.introTime=1.35;
     this.scale=1;this.velocityScale=0;
     this.bendX=this.bendY=this.targetBendX=this.targetBendY=this.velocityBendX=this.velocityBendY=0;
     this.targetPitch = this.pitch = this.motion.matches ? 0 : REST_PITCH;
@@ -156,10 +160,11 @@ export class FloatingPaper {
   }
   private tick = (now: number) => {
     this.frame = 0;
-    const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0;
+    const elapsed=this.last?Math.max(0,(now-this.last)/1000):0;
+    const dt = Math.min(0.05,elapsed);
     this.last = now;
     // Hold the current float phase while grabbed, rather than snapping to rest.
-    if (!this.grip) this.time += dt;
+    if (!this.grip&&this.introReady){this.time += dt;this.introTime+=elapsed;}
     // Small fixed substeps keep the lightly damped return stable across frame rates.
     let remaining = dt;
     while (remaining > 0) {
@@ -179,11 +184,17 @@ export class FloatingPaper {
   };
   private paint() {
     const moving = !this.motion.matches;
+    const progress=this.motion.matches?1:Math.min(1,this.introTime/1.35);
+    const ease=1-Math.pow(1-progress,3);
+    this.host.dataset.paperIntro=!this.introReady?'loading':progress<1?'revealing':'complete';
+    this.host.dataset.paperReveal=progress.toFixed(3);
+    this.host.style.opacity=this.introReady?'1':'0';this.host.inert=!this.introReady||progress<1;
+    this.host.style.maskSize='8px 8px';this.host.style.maskImage=this.surface?'none':progress===1?'none':ditherMask(progress);
     // A queued frame can observe the new preference before its change event.
     const reducedRest = this.motion.matches && !this.grip;
-    const pitch = reducedRest ? 0 : this.pitch + (moving ? Math.sin(this.time * 0.6) * 3 : 0);
-    const yaw = reducedRest ? 0 : this.yaw + (moving ? Math.sin(this.time * 0.43) * 4 : 0);
-    const roll = this.motion.matches ? 0 : REST_ROLL + (moving ? Math.sin(this.time * 0.37) * 1.3 : 0);
+    const pitch = reducedRest ? 0 : this.pitch + (moving ? Math.sin(this.time * 0.55) * 5 : 0);
+    const yaw = reducedRest ? 0 : this.yaw + (moving ? Math.sin(this.time * 0.4) * 11 - (1-ease)*200 : 0);
+    const roll = this.motion.matches ? 0 : REST_ROLL + (moving ? Math.sin(this.time * 0.35) * 2 : 0);
     const lift = moving ? Math.sin(this.time * 0.85) * 14 : 0;
     this.host.style.setProperty("--paper-pitch", `${pitch.toFixed(3)}deg`);
     this.host.style.setProperty("--paper-yaw", `${yaw.toFixed(3)}deg`);
@@ -195,7 +206,7 @@ export class FloatingPaper {
     this.host.style.setProperty("--paper-scale",String(this.scale));
     const emphasis=this.motion.matches?Number(this.active&&this.hovered&&!this.grip):Math.max(0,Math.min(1.2,(this.scale-1)/.06));
     this.host.style.setProperty("--paper-emphasis",emphasis.toFixed(4));
-    this.surface?.render({time:this.motion.matches?0:this.time,pitch,yaw,roll,lift,scale:this.scale,emphasis,bendX:this.bendX,bendY:this.bendY,grabX:this.grabX,grabY:this.grabY});
+    this.surface?.render({reveal:progress,time:this.motion.matches?0:this.time,pitch,yaw,roll,lift,scale:this.scale,emphasis,bendX:this.bendX,bendY:this.bendY,grabX:this.grabX,grabY:this.grabY});
   }
   dispose() {
     this.disposed = true; this.release(); cancelAnimationFrame(this.frame);

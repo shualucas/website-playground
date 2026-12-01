@@ -13,9 +13,9 @@ React 19, Vite, and imperative Three.js. The home page has a monochrome dithered
 | `/photos/` | `src/photos/main.jsx`, `FloatingPhotos.ts`, `floating-shaders.ts`, `PhotoLightbox.jsx`, `src/content/film-photos.js` |
 | `/zine/` | Archived portfolio: `src/main.jsx`, `src/style.css`. Preserve it. |
 
-Navigation links use print registration marks. Footer links print a colored label with worn dithered edges and a faint offset second impression via `useLinkHovers.js`. Labels and hit areas stay fixed; keyboard focus gets the same treatment, and reduced motion makes it immediate. `?hover=marks`, `?hover=dot`, and `?hover=stamp` retain the alternative previews on all of those controls.
+Navigation and footer links share a crisp inverse exposure strip with stepped film-like edges. The text stays in place and reverses against the high-contrast strip; keyboard focus receives the same treatment, touch has no sticky hover, and reduced motion is immediate. Theme dots keep their own treatment. `?hover=marks`, `?hover=dot`, and `?hover=stamp` retain the legacy comparison previews. In About, the header keeps local time and replaces the weather with “Back to my work.”
 
-The floating résumé uses the photos' nine-level ordered dithering and subtle film grain while retaining opaque paper and printed lettering, with a matching static canvas fallback. Its existing clock still owns tilt, folds, floating motion, and grain. Read mode and the downloadable PDF keep their original presentation.
+The floating résumé enters through a 1.35-second ordered dither dissolve and turn, then floats with wider ambient rotation, all on its existing clock. It uses the photos' nine-level ordered dithering and subtle film grain while retaining opaque paper and printed lettering, with a matching static canvas fallback. Its existing clock still owns tilt, folds, floating motion, and grain. Read mode and the downloadable PDF keep their original presentation.
 
 Shared theme/controls/page shell live in `src/site.css`; each page has its own stylesheet. Shared entrances and exits live in `src/useContentReveal.js`, `src/reveal.css`, and `src/usePageExit.js`. The book has one owned clock; preview rotation is isolated in `src/book/preview-spin.ts`. Paper tuning is available at `/after-hours/?tune=1`.
 

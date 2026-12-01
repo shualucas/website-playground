@@ -2,6 +2,8 @@ import { test, expect, funFacts, names, dates, body, load, choose, point } from 
 import { writeFile } from "node:fs/promises";
 
 test.use({ webgl: false });
+// Tests with explicit light-theme expectations should not depend on the site default.
+test.beforeEach(async({page})=>{await page.addInitScript(()=>localStorage.setItem("cartridge-color-mode","light"))});
 
 test("green hero cartridge favicon keeps visible dither and a transparent background", async ({ page }, testInfo) => {
   await page.emulateMedia({reducedMotion:"reduce"});
@@ -149,7 +151,7 @@ test("the page entrance continues from the hero into the footer on one timeline"
   await page.setViewportSize({width:1280,height:1400});
   await page.emulateMedia({reducedMotion:"no-preference"});
 
-  await page.goto("/"); await expect(page).toHaveTitle("Josh Lucas — Product Designer");
+  await page.goto("/"); await expect(page).toHaveTitle("shualucas — joshua lucas");
   await expect(page.locator(".footer-links")).toHaveAttribute("data-reveal-state","visible");
   const timing=await page.evaluate(()=>{
     const origin=Number(document.querySelector('.collection').dataset.revealStart);
@@ -179,4 +181,13 @@ test('community letters gather while the word compresses, then settle without sh
   animations.forEach(animation=>animation.currentTime=1500);
   return{...moving,restGather:new DOMMatrixReadOnly(getComputedStyle(ink).transform).m41,restSqueeze:new DOMMatrixReadOnly(getComputedStyle(letter).transform).m41,restWidth:el.getBoundingClientRect().width};
  });expect(motion.gather).toBeLessThan(-1);expect(motion.squeeze).toBeGreaterThan(.1);expect(motion.restGather).toBe(0);expect(motion.restSqueeze).toBe(0);expect(motion.restWidth).toBeCloseTo(motion.width,1);
+});
+
+
+test('About replaces weather with a header return control and restores it on return',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ await expect(page.locator('.location-meta')).toContainText('58°F');
+ await page.getByRole('button',{name:'about me',exact:true}).click();
+ const back=page.getByRole('button',{name:'Back to my work',exact:true});await expect(back).toBeVisible();await expect(page.locator('.location-meta')).not.toContainText('58°F');
+ await expect(page.locator('.location-meta time')).toBeVisible();await back.click();await expect(page.locator('.location-meta')).toContainText('58°F');await expect(back).toHaveCount(0);await expect(page.locator('.recent-projects')).toBeVisible();
 });

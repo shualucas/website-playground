@@ -82,8 +82,8 @@ function App() {
   },[reading]);
   return <>
     <main ref={content} onClick={pageExit.onLinkClick} className="collection" data-hero="inline" data-reveal-flow="page" data-status={status} data-presented="true" data-project-browsing={Boolean(previewingProject)} data-exiting={pageExit.exiting} inert={reading||pageExit.exiting?true:undefined}>
-      <header className="collection-header"><LocationMeta/><ThemeToggle data-reveal dark={dark} onToggle={setDark}/></header>
-      <AboutContent about={about} onBack={()=>showAbout(false)}>{displayed=><>
+      <header className="collection-header"><LocationMeta about={about} onBack={()=>showAbout(false)}/><ThemeToggle data-reveal dark={dark} onToggle={setDark}/></header>
+      <AboutContent about={about}>{displayed=><>
       <section className="collection-hero" aria-label="Introduction and career cartridges">
         <Intro aboutExiting={about&&!displayed} active={!displayed&&!reading&&!pageExit.exiting} previewColor={previewingProject?.color} onStatusChange={setStatus} onAbout={()=>showAbout(true)}/>
       </section>

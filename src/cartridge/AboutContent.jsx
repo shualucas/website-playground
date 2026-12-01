@@ -8,7 +8,7 @@ const masks = Array.from({length:17},(_,step)=>{
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12">${cells}</svg>`)}")`;
 });
 
-export function AboutContent({about,children,onBack}) {
+export function AboutContent({about,children}) {
   const host=useRef(null),photo=useRef(null),current=useRef(about),started=useRef(false);
   const [displayed,setDisplayed]=useState(about),[busy,setBusy]=useState(false);
   useLayoutEffect(()=>{
@@ -47,7 +47,6 @@ export function AboutContent({about,children,onBack}) {
         <p>I'm Josh, a product designer who wants to build a future where technology enhances the texture of everyday life instead of flattening it. My goal is to make the mundane effortless, giving us more time for the things that make life beautiful.</p>
         <p>Recreationally, I've been enjoying printing riso, playing <a className="about-inline-link" href="https://www.youtube.com/watch?v=q-cJEEdw39M" target="_blank" rel="noopener noreferrer">tennis at the park</a>, leveling my shadow priest on azeroth or grinding summoner's rift</p>
         <p>If you're here just passing by, then thanks for checkin' out my tiny corner of the internet!</p>
-        <button className="about-link" type="button" onClick={onBack}>Back to my work</button>
       </div>
     </section>
   </div>;

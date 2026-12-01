@@ -1,9 +1,10 @@
 import * as THREE from "three";
+import {ditherMask} from "../photos/dither-transition";
 import {paperDitherRank,paperDitherFragment} from "./paper-dither";
 import { softenShadowEdges } from "../book/effects";
 import { studioEnvironment, surfaceDetail } from "../book/surfaces";
 
-export type PaperPose = { time:number; scale:number; emphasis:number; pitch:number; yaw:number; roll:number; lift:number; bendX:number; bendY:number; grabX:number; grabY:number };
+export type PaperPose = { reveal?:number; time:number; scale:number; emphasis:number; pitch:number; yaw:number; roll:number; lift:number; bendX:number; bendY:number; grabX:number; grabY:number };
 const H = 4.7, W = H * 595 / 842, FLOAT_GAP = .75, FOCUS_Y = -.38;
 const HALO_MARGIN=.22;
 
@@ -189,6 +190,7 @@ export class PaperSurface {
   }
   render(pose:PaperPose) {
     if(this.disposed||!this.scale)return;
+    const reveal=pose.reveal??1;this.renderer.domElement.style.maskSize='8px 8px';this.renderer.domElement.style.maskImage=reveal===1?'none':ditherMask(reveal);
     this.ditherTime.value=pose.time;
     this.edgeWidth.value=1+.5*pose.emphasis;
     this.haloMaterial.uniforms.strength.value=this.glowBase*(1+.45*pose.emphasis);

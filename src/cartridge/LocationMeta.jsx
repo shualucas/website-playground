@@ -4,7 +4,7 @@ const timeFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", timeZoneName: "short",
 });
 
-export function LocationMeta() {
+export function LocationMeta({about=false,onBack}) {
   const [now, setNow] = useState(() => new Date());
   const [weather, setWeather] = useState(null);
   useEffect(() => {
@@ -32,8 +32,8 @@ export function LocationMeta() {
     document.addEventListener("visibilitychange", refresh);
     return () => { active = false; clearInterval(timer); request?.abort(); document.removeEventListener("visibilitychange", refresh); };
   }, []);
-  return <div className="location-meta" data-reveal aria-label="Local time and weather">
+  return <div className="location-meta" data-reveal aria-label={about?"Local time and navigation":"Local time and weather"}>
     <time dateTime={now.toISOString()} aria-label={timeFormat.format(now)}><span aria-hidden="true">{timeFormat.formatToParts(now).map((part,index) => part.type === "literal" && part.value === ":" ? <span className="clock-colon" key={index}>:</span> : <React.Fragment key={index}>{part.value}</React.Fragment>)}</span></time>
-    {weather && <span title="Weather data: Open-Meteo">{weather.temperature}°F{weather.condition ? ` · ${weather.condition}` : ""}</span>}
+    {about?<button className="header-work-back" type="button" onClick={onBack}><span className="link-copy">Back to my work</span></button>:weather && <span title="Weather data: Open-Meteo">{weather.temperature}°F{weather.condition ? ` · ${weather.condition}` : ""}</span>}
   </div>;
 }

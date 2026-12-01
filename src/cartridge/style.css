@@ -300,3 +300,5 @@ body:has(.camera-page-flash) { background:#0b0c0b; }
 body:has(.camera-page-flash) #root,body:has(.camera-page-flash) #root * { visibility:hidden !important; }
 
 .camera-model[data-arming="true"]:not([data-ready-visible="false"]):has(.film-camera-dock[data-status="ready"]) .camera-ready-light { opacity:1; box-shadow:0 0 7px 3px #ff3b30,0 0 22px 9px #ff3b3080; }
+
+.header-work-back { display:inline-flex; align-items:center; min-height:44px; margin-block:-13px; padding:0 4px; font:inherit; color:var(--ui-muted); }
