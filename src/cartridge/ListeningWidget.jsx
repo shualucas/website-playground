@@ -46,7 +46,7 @@ function TrackCopy(view){
 function TrackTransition(view){
  const identity=view.track?JSON.stringify([view.track.title,view.track.artist,view.track.url]):'';
  const previous=useRef(null),[announcement,setAnnouncement]=useState(null),[oldArt,setOldArt]=useState(null),[displayedArt,setDisplayedArt]=useState(view.track);
- const phrase=useMemo(()=>['Now playing','Now scrobbling','Now jammin'][Math.floor(Math.random()*3)],[identity]);
+ const phrase=useMemo(()=>['Now playing','Now spinning','Now jammin'][Math.floor(Math.random()*3)],[identity]);
  const changing=Boolean(previous.current?.track&&previous.current.identity!==identity&&view.track);
  useLayoutEffect(()=>{
   const old=previous.current;
@@ -97,22 +97,22 @@ export function ListeningWidget({ dismissHistory = false }) {
     setOpen(false);
   },[dismissHistory]);
   const playing = Boolean(track?.playing && !stale);
-  const profile = "https://www.last.fm/user/shualucas";
-  const emptyTitle = status === "loading" ? "Loading listening history…" : status === "unavailable" ? "Listening unavailable" : status === "ready" ? "Nothing scrobbled yet" : "my listening history";
-  const label = playing ? caption : track ? "last listened" : "Last.fm";
+  const profile = "https://open.spotify.com/";
+  const emptyTitle = status === "loading" ? "Loading listening history…" : status === "unavailable" ? "Listening unavailable" : status === "ready" ? "Nothing played yet" : "my listening history";
+  const label = playing ? caption : track ? "last listened" : "Spotify";
   return <div ref={widget} className="listening-widget" data-listening-status={status} data-playing={playing} onKeyDown={event => {
     if (open && event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setOpen(false); toggle.current?.focus({ preventScroll: true }); }
   }}>
     {(open || historyPresent) && <section className="listening-history" id={historyId} role="region" aria-label="Recently listened" data-state={open ? "open" : "closing"} aria-hidden={!open} inert={!open}>
-      {recent.length ? <><ol>{recent.map((song, i) => <li key={`${song.playedAt ?? i}-${song.title}`} style={{ "--history-delay": `${(recent.length - 1 - i) * 65}ms` }}><a href={song.url || profile} target="_blank" rel="noopener noreferrer"><TrackArtwork track={song} /><span className="listening-song"><span>{song.title}</span><span>{song.artist}</span></span></a></li>)}</ol>{stale && <p className="listening-history-note">Showing your last available history.</p>}</> : <p className="listening-empty">{status === "loading" ? "Loading your recent songs…" : status === "unavailable" ? "Listening history is temporarily unavailable. Try again shortly." : status === "unconfigured" ? "Listening history will appear here once connected." : "Your first scrobbles will appear here."}</p>}
+      {recent.length ? <><ol>{recent.map((song, i) => <li key={`${song.playedAt ?? i}-${song.title}`} style={{ "--history-delay": `${(recent.length - 1 - i) * 65}ms` }}><a href={song.url || profile} target="_blank" rel="noopener noreferrer"><TrackArtwork track={song} /><span className="listening-song"><span>{song.title}</span><span>{song.artist}</span></span></a></li>)}</ol>{stale && <p className="listening-history-note">Showing your last available history.</p>}</> : <p className="listening-empty">{status === "loading" ? "Loading your recent songs…" : status === "unavailable" ? "Listening history is temporarily unavailable. Try again shortly." : status === "unconfigured" ? "Listening history will appear here once connected." : "Your recently played songs will appear here."}</p>}
     </section>}
     <div className="listening-current" data-reveal data-reveal-at={entrance.footerStart + 90}>
       <button ref={toggle} type="button" className="listening-history-toggle" aria-label="Show last five songs" title="Recently played" aria-expanded={open} aria-controls={historyId} onClick={() => setOpen(value => !value)}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16M4 11h11M4 16h7m5-1 4 3-4 3z" /></svg>
       </button>
       <a className="now-playing" href={track?.url || profile} target="_blank" rel="noopener noreferrer"
-        aria-label={track ? `${playing ? "Currently listening" : "Last listened"}: ${track.title} by ${track.artist} on Last.fm` : "Open my listening history on Last.fm"}
-        title={stale && track ? "Last.fm is temporarily unavailable. Showing the last known track." : undefined} data-track={track?.title || ""}>
+        aria-label={track ? `${playing ? "Currently listening" : "Last listened"}: ${track.title} by ${track.artist} on Spotify` : "Open Spotify"}
+        title={stale && track ? "Spotify is temporarily unavailable. Showing the last known track." : undefined} data-track={track?.title || ""}>
         <TrackTransition track={track} playing={playing} label={label} emptyTitle={emptyTitle} />
       </a>
     </div>

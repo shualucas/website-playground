@@ -7,13 +7,13 @@ export default defineConfig(({ mode }) => ({
   plugins: [{
     name: "local-listening-api",
     configureServer(server) {
-      const env = loadEnv(mode, process.cwd(), "LASTFM_");
-      server.middlewares.use("/api/listening", createListeningHandler({ user: env.LASTFM_USER || "shualucas", apiKey: env.LASTFM_API_KEY }));
+      const env = loadEnv(mode, process.cwd(), "SPOTIFY_");
+      server.middlewares.use("/api/listening", createListeningHandler({ clientId: env.SPOTIFY_CLIENT_ID, refreshToken: env.SPOTIFY_REFRESH_TOKEN }));
       server.middlewares.use("/api/weather", createWeatherHandler());
     },
     configurePreviewServer(server) {
-      const env = loadEnv(mode, process.cwd(), "LASTFM_");
-      server.middlewares.use("/api/listening", createListeningHandler({ user: env.LASTFM_USER || "shualucas", apiKey: env.LASTFM_API_KEY }));
+      const env = loadEnv(mode, process.cwd(), "SPOTIFY_");
+      server.middlewares.use("/api/listening", createListeningHandler({ clientId: env.SPOTIFY_CLIENT_ID, refreshToken: env.SPOTIFY_REFRESH_TOKEN }));
       server.middlewares.use("/api/weather", createWeatherHandler());
     },
   }, ...(mode === "zine" ? [{

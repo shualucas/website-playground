@@ -2,7 +2,7 @@
 
 Production: https://website-playground-eta.vercel.app/
 
-React 19, Vite, and imperative Three.js. The home page has a monochrome dithered cartridge (black in light mode, white in dark mode) above a three-line rotating bio. Company hovers fade into a colored dither, resolve into the full cartridge, and settle with its label facing forward. Leaving a company fades back to the default without another spin. Recent project hovers tint the default silhouette and fill the available right side with a preview clamped inside the viewport. Camera and zine previews center vertically on the full project list; other project previews track the pointer vertically. The camera red light illuminates only after clicking, before the flash. Listening is backed by Last.fm on the server. Current pages:
+React 19, Vite, and imperative Three.js. The home page has a monochrome dithered cartridge (black in light mode, white in dark mode) above a three-line rotating bio. Company hovers fade into a colored dither, resolve into the full cartridge, and settle with its label facing forward. Leaving a company fades back to the default without another spin. Recent project hovers tint the default silhouette and fill the available right side with a preview clamped inside the viewport. Camera and zine previews center vertically on the full project list; other project previews track the pointer vertically. The camera red light illuminates only after clicking, before the flash. Listening is backed by Spotify on the server. Current pages:
 
 | Route | Entry and main files |
 | --- | --- |
@@ -25,7 +25,7 @@ The live favicon uses the original hero cartridge's SVG geometry in the photo pr
 
 The photos page is a dark-only, borderless Three.js field with a fixed viewpoint. One animation clock owns the centered staggered full-color photo stack with fixed, progressively larger photos on each arrival, introduces alternating landscape/portrait photos later and ends with the airplanes, turns the full stack into monochrome dither, then spreads softly as navigation fades in, drift, release inertia, hold-to-develop, palette transitions, and pointer color wake. Its original shaders study [Ribcage by Luis Bizarro](https://webgpu.toys/ribcage/): a 4×4 Bayer matrix, nine tonal levels, a 360-row pixel grid, and 24 Hz grain. A stationary press develops the original image; dragging throws it gently; clicking opens a dithered lightbox with arrows beside the actual image. Space develops the focused photo, arrows arrange it, and Enter opens it. The lightbox uses uncontained rounded arrow and close icons, with optional captions and no color swatches; clicking empty space cycles the portfolio colors, with a keyboard-only palette button available on focus. Visible helper copy is omitted. The viewer has an opaque background. Edit the optional `caption` in `src/content/film-photos.js` to change its text (`""` hides it). Reduced motion skips drift, momentum and entrance delays; the page keeps the home-page theme preference intact. Without WebGL, ordered-dither thumbnails retain the same controls.
 
-The Last.fm footer uses `ListeningWidget.jsx` and `listening.css`: right-aligned song information, randomized song-change announcements, and rounded cover art. It preserves recent-song history, respects reduced motion, and stays hidden on mobile.
+The Spotify footer uses `ListeningWidget.jsx` and `listening.css`: right-aligned song information, randomized song-change announcements, and rounded cover art. It preserves recent-song history, respects reduced motion, and stays hidden on mobile.
 
 ## Start
 
@@ -36,9 +36,9 @@ npm run setup                       # reuses a matching install; npm ci only whe
 npm run dev -- --port 3000 --strictPort
 ```
 
-Setup does not build the app. Reuse an existing healthy Vite server. Live processes are not retained when restoring an environment snapshot. Last.fm uses `api/listening.js`, proxied by Vite locally; configure `LASTFM_API_KEY` on the server only. It is optional for development and mocked in browser checks. Never put credentials in browser code, scripts, or documentation.
+Setup does not build the app. Reuse an existing healthy Vite server. Live processes are not retained when restoring an environment snapshot. Spotify uses `api/listening.js`, proxied by Vite locally; configure `SPOTIFY_CLIENT_ID` and `SPOTIFY_REFRESH_TOKEN` on the server only. It is optional for development and mocked in browser checks. Never put credentials in browser code, scripts, or documentation.
 
-Last.fm now requires an active Pro subscription on the **API key owner's account** to read recent tracks ([December 1 policy and FAQ](https://support.last.fm/t/api-keys-will-require-pro-from-1st-december/121030)). `LASTFM_ERROR_33` from `/api/listening` identifies missing access; restoring Pro on the key owner's account should reactivate the existing key. If replacing the key, update Vercel's server environment in the correct deployment scope and redeploy. Failed lookups log only a diagnostic code and upstream HTTP status, never keys, request URLs, or provider messages.
+Follow [the private Spotify connection guide](docs/spotify-listening.md) to create an app, authorize with `npm run connect:spotify`, and set Vercel's server environment. The app owner currently needs Spotify Premium. The widget retains live playback, five-track history, and dithered artwork transitions, with shared 20-second caching, failure backoff, and stale-data fallback. No public authorization/admin route is added. Last.fm is no longer queried.
 
 ## Choose checks by the change
 

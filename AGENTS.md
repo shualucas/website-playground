@@ -10,5 +10,5 @@
 - Reuse a healthy dev server. Use `npm run review` for screenshots rather than duplicating Chromium, proxy, readiness, or capture scripts.
 - Select tests by area and UI versus 3D as documented. Real GPU tests/captures run sequentially; lightweight UI checks can run together. Keep original assertions when reorganizing tests.
 - Run the checks appropriate to changed behavior, then stop once they pass. Recheck after new changes/failures; use a final build for app changes rather than rebuilding after every edit.
-- Live Last.fm configuration belongs on the server. Browser checks mock API responses; never print or embed keys. A gateway rejection does not establish that an upstream API is broken.
+- Live Spotify configuration and refresh tokens belong on the server. Browser checks mock API responses; never print or embed keys. A gateway rejection does not establish that an upstream API is broken.
 - Keep startup instructions brief and defer to this file/README instead of duplicating specifications. Preserve license notices and original PDF/label/flyer artwork.
