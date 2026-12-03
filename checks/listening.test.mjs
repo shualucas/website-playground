@@ -60,14 +60,15 @@ test('upstream failure returns a generic error and is not cached', async () => {
 });
 
 test('diagnoses provider errors without exposing provider messages or credentials', async () => {
-  for (const error of [10, 26, 29]) {
+  // Last.fm may return entitlement error 33 with either a successful or failed HTTP status.
+  for (const [error, status] of [[10, 403], [26, 403], [29, 429], [33, 200], [33, 403]]) {
     const res = response(), logs = [];
     await createListeningHandler({ apiKey: 'fixture-key', logger: event => logs.push(event), fetcher: async () => ({
-      ok: false, status: 403, json: async () => ({ error, message: 'Sensitive fixture-key and request URL' }),
+      ok: status === 200, status, json: async () => ({ error, message: 'Sensitive fixture-key and request URL' }),
     }) })({ method: 'GET' }, res);
     assert.equal(res.statusCode, 502);
     assert.equal(JSON.parse(res.body).code, `LASTFM_ERROR_${error}`);
-    assert.deepEqual(logs, [{ event: 'listening_lookup_failed', code: `LASTFM_ERROR_${error}`, upstreamStatus: 403 }]);
+    assert.deepEqual(logs, [{ event: 'listening_lookup_failed', code: `LASTFM_ERROR_${error}`, upstreamStatus: status }]);
     assert(!JSON.stringify([res, logs]).includes('fixture-key'));
   }
 });

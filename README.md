@@ -38,6 +38,8 @@ npm run dev -- --port 3000 --strictPort
 
 Setup does not build the app. Reuse an existing healthy Vite server. Live processes are not retained when restoring an environment snapshot. Last.fm uses `api/listening.js`, proxied by Vite locally; configure `LASTFM_API_KEY` on the server only. It is optional for development and mocked in browser checks. Never put credentials in browser code, scripts, or documentation.
 
+Last.fm now requires an active Pro subscription on the **API key owner's account** to read recent tracks ([December 1 policy and FAQ](https://support.last.fm/t/api-keys-will-require-pro-from-1st-december/121030)). `LASTFM_ERROR_33` from `/api/listening` identifies missing access; restoring Pro on the key owner's account should reactivate the existing key. If replacing the key, update Vercel's server environment in the correct deployment scope and redeploy. Failed lookups log only a diagnostic code and upstream HTTP status, never keys, request URLs, or provider messages.
+
 ## Choose checks by the change
 
 | Change | Start here |
