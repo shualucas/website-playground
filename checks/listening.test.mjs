@@ -53,6 +53,36 @@ test('empty listening history and missing artwork have usable values', async () 
 
 test('upstream failure returns a generic error and is not cached', async () => {
   const res = response();
-  await createListeningHandler({ apiKey: 'fixture-key', fetcher: async () => { throw Error('fixture-key'); } })({ method: 'GET' }, res);
+  const logs = [];
+  await createListeningHandler({ apiKey: 'fixture-key', logger: event => logs.push(event), fetcher: async () => { throw Error('fixture-key'); } })({ method: 'GET' }, res);
   assert.equal(res.statusCode, 502); assert(!res.body.includes('fixture-key')); assert.equal(res.headers['Cache-Control'], 'no-store');
+  assert.deepEqual(logs, [{ event: 'listening_lookup_failed', code: 'LISTENING_LOOKUP_FAILED' }]);
+});
+
+test('diagnoses provider errors without exposing provider messages or credentials', async () => {
+  for (const error of [10, 26, 29]) {
+    const res = response(), logs = [];
+    await createListeningHandler({ apiKey: 'fixture-key', logger: event => logs.push(event), fetcher: async () => ({
+      ok: false, status: 403, json: async () => ({ error, message: 'Sensitive fixture-key and request URL' }),
+    }) })({ method: 'GET' }, res);
+    assert.equal(res.statusCode, 502);
+    assert.equal(JSON.parse(res.body).code, `LASTFM_ERROR_${error}`);
+    assert.deepEqual(logs, [{ event: 'listening_lookup_failed', code: `LASTFM_ERROR_${error}`, upstreamStatus: 403 }]);
+    assert(!JSON.stringify([res, logs]).includes('fixture-key'));
+  }
+});
+
+test('distinguishes HTTP failures, malformed responses, and timeouts safely', async () => {
+  for (const [fetcher, code] of [
+    [async () => ({ ok: false, status: 503, json: async () => { throw Error('fixture-key'); } }), 'LASTFM_HTTP_ERROR'],
+    [async () => ({ ok: true, status: 200, json: async () => ({ unexpected: 'fixture-key' }) }), 'LASTFM_INVALID_RESPONSE'],
+    [async () => { throw new DOMException('fixture-key', 'TimeoutError'); }, 'LASTFM_TIMEOUT'],
+  ]) {
+    const res = response(), logs = [];
+    await createListeningHandler({ apiKey: 'fixture-key', logger: event => logs.push(event), fetcher })({ method: 'GET' }, res);
+    assert.equal(res.statusCode, 502);
+    assert.equal(JSON.parse(res.body).code, code);
+    assert.equal(logs[0].code, code);
+    assert(!JSON.stringify([res, logs]).includes('fixture-key'));
+  }
 });
