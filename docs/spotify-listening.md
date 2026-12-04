@@ -5,32 +5,38 @@ The existing footer reads the owner's current song and five recently played trac
 ## Create the app
 
 1. In the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard), create an app for this portfolio and select **Web API**.
-2. Add this exact redirect URI: `http://127.0.0.1:43821/callback`.
+2. Add this exact redirect URI: `https://joshglucas.com/spotify-connect.html`.
 3. Copy its **Client ID**. A client secret is not needed: the private helper uses Authorization Code with PKCE.
 4. Use the Spotify account that owns the app, with an active Premium subscription. Development-mode apps currently require Premium on the developer account; allowlist the listening account under Users and Access if it differs from the owner.
 
 Sources: [Spotify development mode](https://developer.spotify.com/documentation/web-api/concepts/quota-modes), [PKCE](https://developer.spotify.com/documentation/web-api/tutorials/code-pkce-flow), [loopback redirects](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri).
 
-## Connect privately
+## Connect in a regular browser
 
-Run the helper in the checkout **on the same computer as the browser used to authorize Spotify**. With a Cloud checkout, use that Cloud computer's browser; opening the authorization link in a browser on your own device will send the loopback callback to the wrong computer.
+Open `https://joshglucas.com/spotify-connect.html`, enter the app's Client ID, and select **Connect Spotify**. Approve the two read-only scopes:
+
+- `user-read-currently-playing`
+- `user-read-recently-played`
+
+The HTTPS callback returns to that same browser tab. The helper checks a random OAuth state and ten-minute expiry, removes the one-time authorization code from the URL, and exchanges it directly with Spotify using S256 PKCE. Only the pending verifier/state are held in session storage; the returned refresh token stays in the owner tab's masked field until copied or cleared. It is not sent to the portfolio server, logged, or saved in browser storage. No analytics or third-party scripts are loaded. The helper is marked noindex/no-store and has a restrictive content security policy.
+
+Copy the values directly into Vercel's private server environment using the page's **Copy ID** and **Copy token** buttons. Do not share them in chat. This public setup page only authorizes the Spotify account signing in; it cannot edit the website or update its server environment. Visitors never need to use it.
+
+## Optional local connection
+
+The local CLI remains available. Add `http://127.0.0.1:43821/callback` as an additional Spotify redirect URI and run the helper in the checkout **on the same computer as the browser used to authorize Spotify**:
 
 ```sh
 npm run connect:spotify -- --client-id YOUR_CLIENT_ID
 ```
 
-Open the displayed authorization link and approve the two read-only scopes:
+The helper binds to loopback only, checks OAuth state and granted scopes, and shuts down after connecting or ten minutes. It saves the two variables in ignored `.env.local` with owner-only permissions while preserving other entries. The token is never printed or returned to the browser. A Cloud helper cannot receive a loopback callback from a browser on the user's own computer; use the HTTPS helper above instead.
 
-- `user-read-currently-playing`
-- `user-read-recently-played`
-
-The helper binds only to `127.0.0.1:43821`, validates a random OAuth state, uses an S256 PKCE challenge, checks the granted scopes, and shuts down after connecting or after ten minutes. It saves `SPOTIFY_CLIENT_ID` and `SPOTIFY_REFRESH_TOKEN` in the ignored `.env.local` with owner-only permissions. It preserves other local environment entries. The refresh token is never printed or returned to the browser. There is no public connection/admin route in the website.
-
-Restart Vite after connecting. With Spotify playing a song, the local widget should show it. Paused playback shows “last listened”; without an active device, it uses the most recently played track. Ads and podcast episodes are not presented as songs.
+Restart Vite after connecting locally. Active music shows the current song; paused playback shows “last listened”; no active device falls back to recent history. Ads and podcast episodes are not presented as songs.
 
 ## Publish
 
-In Vercel → website-playground → Settings → Environment Variables, add the values from `.env.local` as **server-only** variables:
+In Vercel → website-playground → Settings → Environment Variables, add the values from the HTTPS helper (or `.env.local` for the CLI flow) as **server-only** variables:
 
 - `SPOTIFY_CLIENT_ID`
 - `SPOTIFY_REFRESH_TOKEN` (mark sensitive)

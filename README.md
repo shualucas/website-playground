@@ -38,7 +38,7 @@ npm run dev -- --port 3000 --strictPort
 
 Setup does not build the app. Reuse an existing healthy Vite server. Live processes are not retained when restoring an environment snapshot. Spotify uses `api/listening.js`, proxied by Vite locally; configure `SPOTIFY_CLIENT_ID` and `SPOTIFY_REFRESH_TOKEN` on the server only. It is optional for development and mocked in browser checks. Never put credentials in browser code, scripts, or documentation.
 
-Follow [the private Spotify connection guide](docs/spotify-listening.md) to create an app, authorize with `npm run connect:spotify`, and set Vercel's server environment. The app owner currently needs Spotify Premium. The widget retains live playback, five-track history, and dithered artwork transitions, with shared 20-second caching, failure backoff, and stale-data fallback. No public authorization/admin route is added. Last.fm is no longer queried.
+Follow [the private Spotify connection guide](docs/spotify-listening.md) to create an app, authorize in a regular browser at `/spotify-connect.html`, and set Vercel's server environment. The local `npm run connect:spotify` helper is also available. The app owner currently needs Spotify Premium. The widget retains live playback, five-track history, and dithered artwork transitions, with shared 20-second caching, failure backoff, and stale-data fallback. The setup page cannot change the website’s configuration; credentials are copied privately into Vercel. Last.fm is no longer queried.
 
 ## Choose checks by the change
 
