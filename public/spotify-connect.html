@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Connect Spotify · shualucas</title>
+  <link rel="stylesheet" href="./spotify-connect/connection.css">
+  <script type="module" src="./spotify-connect/connection.js"></script>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">shualucas / private setup</p>
+    <h1>Connect your listening.</h1>
+    <p class="intro">Authorize Spotify once to show your current song and recent listening on the portfolio.</p>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section id="start">
+      <p>First, add this exact redirect URI in your Spotify app’s settings:</p>
+      <div class="setting"><code id="redirect"></code><button type="button" id="copy-redirect">Copy URI</button></div>
+      <form id="connect-form">
+        <label for="client-id">Spotify Client ID</label>
+        <input id="client-id" name="clientId" required pattern="[a-fA-F0-9]{32}" maxlength="32" autocomplete="off" spellcheck="false" aria-describedby="client-help">
+        <p class="muted" id="client-help">Found in your Spotify app settings. A client secret is not needed.</p>
+        <button type="submit" id="connect">Connect Spotify</button>
+      </form>
+      <p class="muted">Requests read-only access to your current song and recently played tracks. Spotify may require Premium on the app owner’s account.</p>
+    </section>
+    <section id="connected" hidden aria-labelledby="connected-title">
+      <h2 id="connected-title">Spotify is connected.</h2>
+      <p>In Vercel → website-playground → Settings → Environment Variables, add these two values for Production. Mark the refresh token as sensitive.</p>
+      <label for="saved-client-id">SPOTIFY_CLIENT_ID</label>
+      <div class="setting"><input id="saved-client-id" readonly autocomplete="off" spellcheck="false"><button type="button" id="copy-client">Copy ID</button></div>
+      <label for="refresh-token">SPOTIFY_REFRESH_TOKEN</label>
+      <div class="setting"><input id="refresh-token" type="password" readonly autocomplete="off" spellcheck="false"><button type="button" id="copy-token">Copy token</button></div>
+      <p>Save the variables, then return to the chat and say <strong>“Spotify variables saved.”</strong> The updated widget can then be deployed.</p>
+      <p class="muted">Keep the token out of chat and screenshots. It stays in this tab until you close it or clear it below. This page does not change the website’s configuration.</p>
+      <button type="button" id="clear">Clear this tab</button>
+    </section>
+    <noscript>This private connection needs JavaScript enabled.</noscript>
+  </main>
+</body>
+</html>
